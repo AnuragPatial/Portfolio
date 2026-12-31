@@ -251,3 +251,32 @@
   }
 }
 .meteorCanvas { mix-blend-mode: screen; }
+
+@media (prefers-reduced-motion: no-preference) and (min-height: 551px) {
+  #root main > #engineering {
+    display: flow-root;
+    background: transparent;
+    pointer-events: none;
+  }
+  .nightStage {
+    margin-top: -100svh;
+    z-index: 4;
+    opacity: var(--entry, 0);
+    background: #06090e;
+  }
+  .nightStage:not([inert]) {
+    pointer-events: auto;
+  }
+  .nightSky {
+    transform: scale(calc(1.24 - .24 * var(--entry, 0)));
+    transform-origin: 50% 60%;
+  }
+  .nightIntro {
+    opacity: calc(var(--ink-alpha, 1) * var(--reveal, 0));
+    transform: scale(calc(.84 + .16 * var(--reveal, 0)));
+    filter: blur(calc(9px - 9px * var(--reveal, 0)));
+  }
+  .nightBar, .starSteps {
+    opacity: var(--reveal, 0);
+  }
+}

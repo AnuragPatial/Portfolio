@@ -23,6 +23,7 @@ function useGather() {
     const grid = pin.querySelector<HTMLElement>(".contactSheet")!;
     const lead = pin.querySelector<HTMLElement>(".leadWork")!;
     const tiles = Array.from(grid.children) as HTMLElement[];
+    const list = section.querySelector<HTMLElement>(".storyList")!;
     const rest = Array.from(
       section.querySelectorAll<HTMLElement>(".workStory"),
     );
@@ -33,6 +34,7 @@ function useGather() {
     let offsets: { x: number; y: number }[] = [];
     let scale = 1;
     function measure() {
+      list.style.setProperty("--list-height", list.offsetHeight + "px");
       // Grid offsets stay independent of the running transforms.
       offsets = tiles.map((tile) => ({
         x: (grid.clientWidth - tile.offsetWidth) / 2 - tile.offsetLeft,
@@ -93,7 +95,7 @@ function useGather() {
       if (!frame) frame = requestAnimationFrame(render);
     }
     const observer = new ResizeObserver(measure);
-    [grid, lead, pin].forEach((node) => observer.observe(node));
+    [grid, lead, pin, list].forEach((node) => observer.observe(node));
     measure();
     window.addEventListener("scroll", schedule, { passive: true });
     reduced.addEventListener("change", measure);

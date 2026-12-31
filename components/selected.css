@@ -268,3 +268,24 @@
     display: none;
   }
 }
+
+/* Hold the archive in frame while the night stage takes over. */
+@media (prefers-reduced-motion: no-preference) and (min-height: 551px) {
+  #work {
+    padding-bottom: 0;
+    margin-bottom: -100svh;
+  }
+  #work::after {
+    content: "";
+    display: block;
+    height: 114svh;
+  }
+  .storyList {
+    position: sticky;
+    top: calc(86svh - var(--list-height));
+    opacity: calc(1 - var(--exit, 0));
+  }
+  .storyList .workStory:last-of-type .workArt {
+    scale: calc(1 + .18 * var(--exit, 0));
+  }
+}

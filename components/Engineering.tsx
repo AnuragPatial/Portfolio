@@ -99,6 +99,7 @@ export default function Engineering() {
   useEffect(() => {
     const section = root.current!,
       stage = section.firstElementChild as HTMLElement;
+    const list = document.querySelector<HTMLElement>("#work .storyList")!;
     const canvas = stage.querySelector<HTMLCanvasElement>(".meteorCanvas")!;
     landscape(stage.querySelector<HTMLCanvasElement>(".ridges")!);
     const staticView = matchMedia(
@@ -111,7 +112,7 @@ export default function Engineering() {
       frame = 0,
       last = 0,
       time = 0,
-      p = -1,
+      p = -2,
       x = 0,
       y = 0,
       px = 0,
@@ -124,14 +125,26 @@ export default function Engineering() {
       frame = 0;
       const dt = Math.min(60, now - last);
       last = now;
-      const target = clamp(
-        -section.getBoundingClientRect().top /
-          (section.offsetHeight - stage.clientHeight),
-      );
+      // One pinned viewport before the Engineering anchor belongs to both scenes.
+      const top = section.getBoundingClientRect().top;
+      const height = stage.clientHeight;
+      const target = top > 0 ? -clamp(top / height) : clamp(-top / (section.offsetHeight - height));
       p =
-        p < 0 || Math.abs(target - p) < 0.0003
+        p === -2 || Math.abs(target - p) < 0.0003
           ? target
           : p + (target - p) * (1 - Math.exp(-dt / 68));
+      const dissolve = (start: number, end: number) => {
+        const t = clamp((1 + p - start) / (end - start));
+        return t * t * (3 - 2 * t);
+      };
+      const exit = dissolve(0, 0.49);
+      const entry = dissolve(0.12, 0.82);
+      const reveal = dissolve(0.53, 1);
+      list.style.setProperty("--exit", String(exit));
+      if (list.inert !== (exit > 0.6)) list.inert = exit > 0.6;
+      if (stage.inert !== (reveal < 0.4)) stage.inert = reveal < 0.4;
+      stage.style.setProperty("--entry", String(entry));
+      stage.style.setProperty("--reveal", String(reveal));
       const index =
         p < 0.155 ? 0 : Math.min(4, 1 + Math.floor((p - 0.155) / 0.18));
       setActive(index);
@@ -157,7 +170,11 @@ export default function Engineering() {
     function sync() {
       cancelAnimationFrame(frame);
       frame = 0;
-      if (!visible || staticView.matches || document.hidden) return;
+      if (staticView.matches) {
+        list.inert = stage.inert = false;
+        return;
+      }
+      if (!visible || document.hidden) return;
       if (!sky && !loading) {
         loading = true;
         import("./meteorSky")
@@ -179,7 +196,7 @@ export default function Engineering() {
             section.dataset.sky = "static";
           });
       }
-      p = -1;
+      p = -2;
       request();
     }
     function point(e: PointerEvent) {
@@ -188,8 +205,15 @@ export default function Engineering() {
     }
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
+      // A jump to an earlier project can skip the entire reverse transition.
+      if (!visible && entry.boundingClientRect.top > 0) {
+        list.style.removeProperty("--exit");
+        list.inert = false;
+        stage.style.removeProperty("--entry");
+        stage.inert = true;
+      }
       sync();
-    });
+    }, { rootMargin: "0px 0px 150% 0px" });
     observer.observe(section);
     staticView.addEventListener("change", sync);
     document.addEventListener("visibilitychange", sync);
