@@ -39,7 +39,7 @@ try {
     `<script type="application/ld+json">${JSON.stringify(buildStructuredData(siteUrl)).replaceAll("<", "\\u003c")}</script>`,
   ];
   if (siteUrl) {
-    const imageUrl = new URL("social-card.png", siteUrl).href;
+    const imageUrl = new URL("dusk-preview.jpg", siteUrl).href;
     metadata.push(
       `<link rel="canonical" href="${escape(siteUrl)}" />`,
       `<meta property="og:url" content="${escape(siteUrl)}" />`,
@@ -67,7 +67,7 @@ try {
       `<meta name="robots" content="${preview ? 'noindex,follow' : 'index,follow,max-image-preview:large'}" />`,
       `<script type="application/ld+json">${JSON.stringify(buildServiceStructuredData(page, siteUrl)).replaceAll('<', '\\u003c')}</script>`,
     ];
-    if (url) tags.push(`<link rel="canonical" href="${escape(url)}" />`, `<meta property="og:url" content="${escape(url)}" />`, `<meta property="og:image" content="${escape(siteUrl)}social-card.png" />`, `<meta name="twitter:image" content="${escape(siteUrl)}social-card.png" />`);
+    if (url) tags.push(`<link rel="canonical" href="${escape(url)}" />`, `<meta property="og:url" content="${escape(url)}" />`, `<meta property="og:image" content="${escape(siteUrl)}dusk-preview.jpg" />`, `<meta name="twitter:image" content="${escape(siteUrl)}dusk-preview.jpg" />`);
     document = document.replace('</head>', tags.join('\n') + '</head>');
     await mkdir(`dist/services/${page.slug}`, { recursive: true });
     await writeFile(`dist/services/${page.slug}/index.html`, document);

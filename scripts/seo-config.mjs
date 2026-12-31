@@ -1,7 +1,7 @@
 import { servicePages } from "./service-content.mjs";
-export const title = "Anurag Patial | Business Websites, Commerce & Automation";
+export const title = "Anurag Patial | Full-stack Developer";
 export const description =
-  "Anurag Patial helps businesses improve customer journeys, e-commerce experiences, and daily operations through websites, commerce solutions, and automation.";
+  "Explore Anurag Patial’s work across online stores, self-service kiosks, Android apps and workflow automation.";
 
 export function resolveSiteUrl(env) {
   const raw =

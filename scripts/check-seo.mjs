@@ -78,7 +78,9 @@ if (siteUrl) {
     html.includes(`href="${siteUrl}"`),
     "Canonical matches configured public URL",
   );
-  assert(html.includes(`${siteUrl}social-card.png`), "Absolute social image");
+  for (const tag of ['property="og:image"', 'name="twitter:image"']) {
+    assert(html.includes(`${tag} content="${siteUrl}dusk-preview.jpg"`), tag);
+  }
   const sitemap = await readFile("dist/sitemap.xml", "utf8");
   assert(sitemap.includes(`<loc>${siteUrl}</loc>`));
   assert(!sitemap.includes("#"), "No fragment-only sections in sitemap");
@@ -119,9 +121,12 @@ for (const url of ["https://street-bill.dk/", "https://hike-summit.com/"])
   assert(html.includes(`href="${url}"`), "Featured commerce project link");
 assert(!html.includes("INDEPENDENT DEVELOPER"), "Business-first positioning");
 assert.match(html, /<h1>Anurag Patial<\/h1>/, "Portfolio owner in primary heading");
-const card = await readFile("dist/social-card.png");
-assert.equal(card.readUInt32BE(16), 1200);
-assert.equal(card.readUInt32BE(20), 630);
+const card = await readFile("dist/dusk-preview.jpg");
+assert.equal(card.readUInt16BE(0), 0xffd8, "JPEG signature");
+const frame = card.indexOf(Buffer.from([0xff, 0xc0]));
+assert(frame > 0, "Baseline JPEG frame");
+assert.equal(card.readUInt16BE(frame + 7), 1200);
+assert.equal(card.readUInt16BE(frame + 5), 630);
 console.log(
   "SEO checks passed: prerendered content, metadata, schema, indexing, URL validation, sitemap, robots, social image.",
 );
