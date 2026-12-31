@@ -77,7 +77,7 @@
 }
 .duskTrack {
   height: 220svh;
-  height: calc(120svh + 100dvh);
+  height: calc(120svh + 100lvh);
   background: #161617;
 }
 .dusk {
@@ -242,6 +242,19 @@
   }
   .skyFoot {
     bottom: 2%;
+  }
+}
+/* Mobile browser controls can retract before dvh catches up. Keep the
+   artwork pinned at full height and only resize the interactive foreground. */
+@media (prefers-reduced-motion: no-preference) and (min-height: 521px) {
+  .dusk {
+    height: 100lvh;
+  }
+  .arrival {
+    height: 100dvh;
+  }
+  .skyFoot {
+    bottom: calc(100lvh - 97dvh);
   }
 }
 @media (prefers-reduced-motion: reduce), (max-height: 520px) {

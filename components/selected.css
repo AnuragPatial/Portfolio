@@ -232,12 +232,13 @@
 @media (prefers-reduced-motion: no-preference) and (min-height: 521px) {
   .duskTrack {
     margin-bottom: -100svh;
-    margin-bottom: -100dvh;
+    margin-bottom: -100lvh;
   }
   .electricField {
     top: -120svh;
   }
   .electricField canvas {
+    height: 100lvh;
     opacity: var(--electric, 0);
   }
   .gather {
