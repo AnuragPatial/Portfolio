@@ -1,18 +1,6 @@
-import React, {
-  Component,
-  lazy,
-  Suspense,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-import {
-  motion,
-  MotionConfig,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-} from "motion/react";
+import InteractiveHoverButton from "./components/InteractiveHoverButton";
+import React, { useEffect, useRef, useState } from "react";
+import { motion, MotionConfig, useScroll } from "motion/react";
 import {
   ArrowUpRight,
   ArrowDown,
@@ -25,18 +13,14 @@ import {
   Globe,
   Workflow,
   ShoppingBag,
-  Pause,
   Play,
   Plus,
-  Minus,
 } from "lucide-react";
 import emailjs from "@emailjs/browser";
 import LayeredProjectVisual from "./components/LayeredProjectVisual";
-import BusinessFit from "./components/BusinessFit";
-import WorkshopFallback from "./components/WorkshopFallback";
-import InteractiveHoverButton from "./components/InteractiveHoverButton";
+import { Cover, Assembly } from "./components/Workshop";
 import "./index.css";
-const StudioScene = lazy(() => import("./components/StudioScene"));
+import "./workshop.css";
 const EMAIL = "patyalanurag222@gmail.com";
 const projects = [
   {
@@ -99,25 +83,24 @@ const projects = [
     name: "Restaurant experience",
     category: "RESPONSIVE WEBSITE",
     type: "Websites",
-    text: "A restaurant website with responsive pages, interactive features, and reusable React components.",
+    text: "A restaurant menu built from reusable React components, with layouts for phones and larger screens.",
     stack: "React / JavaScript / CSS",
     url: "https://restaurant-s-website.vercel.app",
     github: "https://github.com/AnuragPatial/Restaurant-s-Website",
     visual: "restaurant",
   },
+  {
+    id: "07",
+    name: "FocusGuard",
+    category: "OFFLINE ANDROID APP",
+    type: "Mobile",
+    text: "Set daily limits for individual apps and a shared break for Reels and Shorts. Usage data stays on the device.",
+    stack: "Kotlin / Jetpack Compose / Room",
+    url: "",
+    github: "https://github.com/AnuragPatial/FocusGuard",
+    visual: "guard",
+  },
 ];
-class SceneBoundary extends Component<
-  { children: React.ReactNode },
-  { failed: boolean }
-> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    return this.state.failed ? <WorkshopFallback /> : this.props.children;
-  }
-}
 function Reveal({
   children,
   className = "",
@@ -189,9 +172,80 @@ function WorkflowDemo() {
     </div>
   );
 }
+function MemoryTrial() {
+  const [sequence, setSequence] = useState<number[]>([]);
+  const [cursor, setCursor] = useState(0);
+  const [mode, setMode] = useState<"ready" | "watch" | "repeat" | "miss">(
+    "ready",
+  );
+  useEffect(() => {
+    if (mode !== "watch") return;
+    const timer = setTimeout(() => {
+      if (cursor === sequence.length - 1) {
+        setCursor(0);
+        setMode("repeat");
+      } else setCursor((i) => i + 1);
+    }, 850);
+    return () => clearTimeout(timer);
+  }, [cursor, mode, sequence]);
+  function next(previous: number[]) {
+    const last = previous[previous.length - 1];
+    const choices = [1, 2, 3, 4].filter((i) => i !== last);
+    setSequence([
+      ...previous,
+      choices[Math.floor(Math.random() * choices.length)],
+    ]);
+    setCursor(0);
+    setMode("watch");
+  }
+  function attempt(n: number) {
+    if (mode !== "repeat") return;
+    if (n !== sequence[cursor]) setMode("miss");
+    else if (cursor === sequence.length - 1) next(sequence);
+    else setCursor((i) => i + 1);
+  }
+  return (
+    <div className="trial">
+      <strong aria-live="polite">
+        {mode === "watch"
+          ? "Watch · " + sequence[cursor]
+          : mode === "repeat"
+            ? "Repeat · " + (cursor + 1) + " / " + sequence.length
+            : mode === "miss"
+              ? "Score · " + (sequence.length - 1)
+              : "Remember the sequence"}
+      </strong>
+      <div>
+        {[1, 2, 3, 4].map((n) => (
+          <button
+            key={n}
+            disabled={mode !== "repeat"}
+            data-active={mode === "watch" && sequence[cursor] === n}
+            onClick={() => attempt(n)}
+          >
+            {n}
+          </button>
+        ))}
+      </div>
+      <button onClick={() => next([])}>
+        {mode === "ready" ? "Start demo" : "Restart"}
+      </button>
+    </div>
+  );
+}
 function ProjectVisual({ kind }: { kind: string }) {
   if (kind === "street" || kind === "hike")
     return <LayeredProjectVisual kind={kind} />;
+  if (kind === "guard")
+    return (
+      <div className="guard-art">
+        <div>
+          <small>FocusGuard</small>
+          <strong>15:00</strong>
+          <span>Short-form session</span>
+        </div>
+      </div>
+    );
   if (kind === "flow") return <WorkflowDemo />;
   if (kind === "burger")
     return (
@@ -222,26 +276,7 @@ function ProjectVisual({ kind }: { kind: string }) {
         </div>
       </div>
     );
-  if (kind === "focus")
-    return (
-      <div className="focus-preview">
-        <div className="mock-nav">
-          cognitive / focus <span>01 — SEQUENCE</span>
-        </div>
-        <div className="focus-center">
-          <small>A LITTLE FOCUS GOES A LONG WAY.</small>
-          <strong>Find your flow.</strong>
-          <div className="focus-tiles">
-            {[3, 1, 4, 2].map((x, i) => (
-              <span key={x} className={i === 1 ? "lit" : ""}>
-                {x}
-              </span>
-            ))}
-          </div>
-          <span>Observe. Remember. Repeat.</span>
-        </div>
-      </div>
-    );
+  if (kind === "focus") return <MemoryTrial />;
   return (
     <div className="restaurant-preview">
       <div className="mock-nav">
@@ -330,23 +365,15 @@ function Contact({
   return (
     <section id="contact" className="contact-section">
       <div className="section-marker">
-        <span>05 / START SOMETHING</span>
-        <span>YOUR NEXT CHAPTER</span>
+        <span>04 / CONTACT</span>
+        <span>MOHALI, INDIA</span>
       </div>
       <div className="contact-grid">
         <Reveal>
           <h2>
-            What’s slowing
-            <br />
-            your business
-            <br />
-            <em>down?</em>
+            Get in <em>touch.</em>
           </h2>
-          <p>
-            Tell me where customers or your team get stuck. We can work out what
-            needs to change, what matters first, and a practical scope for
-            moving forward.
-          </p>
+          <p>Send a project brief, a question or a role you’re hiring for.</p>
           <a className="email-link" href={`mailto:${EMAIL}`}>
             {EMAIL}
             <ArrowUpRight size={18} />
@@ -445,27 +472,36 @@ function Contact({
   );
 }
 export default function App() {
-  const [hydrated, setHydrated] = useState(false);
-  useEffect(() => {
-    if (window.WebGL2RenderingContext && document.createElement("canvas").getContext("webgl2")) {
-      setHydrated(true);
-    }
-  }, []);
+  const [archive, setArchive] = useState(false);
   const [menu, setMenu] = useState(false);
   const [inquiryFocus, setInquiryFocus] = useState("Website");
   const [filter, setFilter] = useState("All");
-  const reduce = useReducedMotion();
-  const [paused, setPaused] = useState(false);
-  const [visible, setVisible] = useState(true);
-  const sceneRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30 });
+  const scaleX = scrollYProgress;
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) =>
-      setVisible(entry.isIntersecting),
-    );
-    if (sceneRef.current) observer.observe(sceneRef.current);
-    return () => observer.disconnect();
+    const revealHash = () => {
+      if (["#workflow", "#guard"].includes(location.hash)) {
+        setFilter("All");
+        setArchive(true);
+        requestAnimationFrame(() =>
+          document
+            .querySelector(location.hash === "#guard" ? "#guard" : "#workflow")
+            ?.scrollIntoView(),
+        );
+      }
+    };
+    const repeatLink = (event: MouseEvent) => {
+      const anchor =
+        event.target instanceof Element ? event.target.closest("a") : null;
+      if (anchor?.hash && anchor.hash === location.hash) revealHash();
+    };
+    document.addEventListener("click", repeatLink);
+    revealHash();
+    window.addEventListener("hashchange", revealHash);
+    return () => {
+      document.removeEventListener("click", repeatLink);
+      window.removeEventListener("hashchange", revealHash);
+    };
   }, []);
   return (
     <MotionConfig reducedMotion="user">
@@ -480,6 +516,7 @@ export default function App() {
         <nav className={menu ? "open" : ""} aria-label="Main navigation">
           {[
             ["Work", "work"],
+            ["Engineering", "engineering"],
             ["Services", "services"],
             ["About", "about"],
           ].map(([name, id]) => (
@@ -505,103 +542,52 @@ export default function App() {
         </button>
       </header>
       <main id="main">
-        <section className="hero">
-          <div className="hero-top">
-            <span className="eyebrow">
-              <i /> FULL-STACK & SALESFORCE DEVELOPER
-            </span>
-            <span className="edition">PORTFOLIO / 2026</span>
-          </div>
-          <div className="hero-grid">
-            <Reveal className="hero-copy">
-              <h1>Anurag<br /><em>Patial</em><span>.</span></h1>
-              <p>
-                I’m Anurag Patial. I help businesses sell online and automate
-                what happens next, from a customer’s first order to the
-                follow-up in Salesforce.
-              </p>
-              <div className="hero-actions">
-                <InteractiveHoverButton
-                  onClick={() =>
-                    document.getElementById("contact")?.scrollIntoView({
-                      behavior: reduce ? "instant" : "smooth",
-                    })
-                  }
-                >
-                  Start a project
-                </InteractiveHoverButton>
-                <a href="#work" className="text-link">
-                  View work <ArrowDown size={16} />
-                </a>
-              </div>
-            </Reveal>
-            <div className="hero-object" ref={sceneRef}>
-              <div className="object-topline">
-                <span>FIG. 01 / WORKSHOP</span>
-                <span className="live-dot">3D</span>
-              </div>
-              <SceneBoundary>
-                <Suspense
-                  fallback={
-                    <WorkshopFallback />
-                  }
-                >
-                  {hydrated && !reduce ? (
-                    <StudioScene active={!paused && !reduce && visible} />
-                  ) : (
-                    <WorkshopFallback />
-                  )}
-                </Suspense>
-              </SceneBoundary>
-              <div className="object-caption">
-                <span>WEB / COMMERCE / AUTOMATION</span>
-                {hydrated && !reduce && (<button
-                  onClick={() => setPaused(!paused)}
-                  aria-label={
-                    paused ? "Play 3D animation" : "Pause 3D animation"
-                  }
-                >
-                  {paused ? <Play size={13} /> : <Pause size={13} />}
-                </button>)}
-              </div>
-
-            </div>
-          </div>
-          <div className="service-index">
-            <a href="/services/business-websites/"><small>01</small>Business websites<ArrowUpRight /></a>
-            <a href="/services/shopify-development/"><small>02</small>Shopify stores<ArrowUpRight /></a>
-            <a href="/services/workflow-automation/"><small>03</small>Workflow automation<ArrowUpRight /></a>
-          </div>
-        </section>
+        <Cover />
+        <div className="phone-bar">
+          <a href="#work">Work</a>
+          <a href="#engineering">Engineering</a>
+          <a href="#about">About</a>
+          <a href="#contact">Contact ↗</a>
+        </div>
         <section id="work" className="work-section">
           <div className="section-marker">
-            <span>01 / PROJECT INDEX</span>
-            <span>SITES & DEMOS</span>
+            <span>SELECTED WORK</span>
+            <span>01 / PROJECT JOURNAL</span>
           </div>
           <div className="section-heading">
             <Reveal>
               <h2>
-                Selected <em>work</em></h2>
+                Project <em>journal</em>
+              </h2>
             </Reveal>
             <div className="work-intro">
               <p>
-                Browse a sneaker catalog, try a restaurant kiosk, or follow a sales inquiry into a CRM.
+                Browse a sneaker catalog, try a restaurant kiosk, or follow a
+                sales inquiry into a CRM.
               </p>
               <div className="filters" aria-label="Filter projects">
-                {["All", "Commerce", "Websites", "Automations"].map((x) => (
-                  <button
-                    aria-pressed={filter === x}
-                    className={filter === x ? "active" : ""}
-                    onClick={() => setFilter(x)}
-                    key={x}
-                  >
-                    {x}
-                  </button>
-                ))}
+                {["All", "Commerce", "Websites", "Automations", "Mobile"].map(
+                  (x) => (
+                    <button
+                      aria-pressed={filter === x}
+                      className={filter === x ? "active" : ""}
+                      onClick={() => {
+                        setFilter(x);
+                        setArchive(x !== "All");
+                      }}
+                      key={x}
+                    >
+                      {x}
+                    </button>
+                  ),
+                )}
               </div>
             </div>
           </div>
-          <div className="project-grid">
+          <div
+            className={"project-grid" + (archive ? " expanded" : "")}
+            key={filter}
+          >
             {projects
               .filter((p) => filter === "All" || p.type === filter)
               .map((p) => (
@@ -609,7 +595,16 @@ export default function App() {
                   key={p.id}
                   className={`project-card project-${p.visual}`}
                 >
-                  <div className="project-visual">
+                  <div
+                    className="project-visual"
+                    id={
+                      p.visual === "flow"
+                        ? "workflow"
+                        : p.visual === "guard"
+                          ? "guard"
+                          : undefined
+                    }
+                  >
                     <ProjectVisual kind={p.visual} />
                   </div>
                   <div className="project-meta">
@@ -644,39 +639,38 @@ export default function App() {
                       </a>
                     )}
                   </div>
-                  {!["flow", "street", "hike"].includes(p.visual) && (
-                    <span className="preview-note">
-                      CUSTOM INTERFACE STUDY · OPEN LIVE SITE FOR CURRENT
-                      PRODUCT
-                    </span>
+                  {!["flow", "street", "hike", "focus"].includes(p.visual) && (
+                    <span className="preview-note">INTERFACE STUDY</span>
                   )}
                 </Reveal>
               ))}
           </div>
+          {filter === "All" && (
+            <button
+              className="archive"
+              aria-expanded={archive}
+              onClick={() => setArchive(!archive)}
+            >
+              {archive ? "Featured projects" : "Browse all seven projects"}{" "}
+              <ArrowDown size={16} />
+            </button>
+          )}
         </section>
-        <BusinessFit onSelect={setInquiryFocus} />
+        <Assembly />
         <section id="services" className="services-section">
           <div className="section-marker">
-            <span>02 / WHAT I CAN DO FOR YOU</span>
-            <span>THE RIGHT TOOL. THE REAL PROBLEM.</span>
+            <span>SERVICES</span>
+            <span>WEB / COMMERCE / AUTOMATION</span>
           </div>
           <Reveal className="services-heading">
-            <h2>
-              What I build
-              <br />
-              <em>for businesses.</em>
-            </h2>
-            <p>
-              The right work starts with your customers, your team, and the
-              problem in their way.
-            </p>
+            <h2>Services</h2>
           </Reveal>
           <div className="service-list">
             {[
               {
                 icon: Globe,
                 no: "01",
-                name: "Turn interest into a clear next step.",
+                name: "Business websites",
                 body: "Make your offer easier to understand and your business easier to contact. Strategy, page structure, and a responsive website built around your customer’s next decision.",
                 tags: "WEBSITE STRATEGY / CUSTOMER JOURNEY / IMPLEMENTATION",
                 service: "Website",
@@ -685,7 +679,7 @@ export default function App() {
               {
                 icon: ShoppingBag,
                 no: "02",
-                name: "Make your store easier to buy from.",
+                name: "Shopify stores",
                 body: "Bring clarity to product discovery, strengthen the shopping experience, and adapt your storefront to how your business works. From custom Shopify sections to commerce integrations.",
                 tags: "COMMERCE / PRODUCT DISCOVERY / STOREFRONT SYSTEMS",
                 service: "Commerce",
@@ -694,7 +688,7 @@ export default function App() {
               {
                 icon: Workflow,
                 no: "03",
-                name: "Give your team fewer manual handoffs.",
+                name: "Workflow automation",
                 body: "Connect the tools your team already uses. Map the process, automate repeated steps, and make exceptions visible so important work does not disappear between systems.",
                 tags: "WORKFLOW DESIGN / AUTOMATION / SYSTEM INTEGRATION",
                 service: "Automation",
@@ -702,10 +696,7 @@ export default function App() {
               },
             ].map((s) => (
               <Reveal key={s.no}>
-                <a
-                  className="service-item"
-                  href={s.path}
-                >
+                <a className="service-item" href={s.path}>
                   <span className="service-number">{s.no}</span>
                   <s.icon size={27} strokeWidth={1.3} />
                   <div>
@@ -719,52 +710,9 @@ export default function App() {
             ))}
           </div>
         </section>
-        <section className="process-section">
-          <div className="section-marker">
-            <span>03 / FROM FIRST HELLO TO GO-LIVE</span>
-            <span>NO BLACK BOX</span>
-          </div>
-          <Reveal>
-            <h2>
-              From first call
-              <br />
-              to <em>launch.</em>
-            </h2>
-          </Reveal>
-          <div className="process-grid">
-            {[
-              [
-                "01",
-                "Find the real problem",
-                "We talk about your business, your users, and what success needs to look like.",
-              ],
-              [
-                "02",
-                "Make it tangible",
-                "I turn the brief into a clear scope and a direction you can see and respond to.",
-              ],
-              [
-                "03",
-                "Build, test, refine",
-                "Working software, regular updates, and testing across devices and key user flows.",
-              ],
-              [
-                "04",
-                "Launch with clarity",
-                "A clean handover, documentation, and a walkthrough of how everything works.",
-              ],
-            ].map(([n, title, body]) => (
-              <Reveal key={n}>
-                <span className="process-number">{n}</span>
-                <h3>{title}</h3>
-                <p>{body}</p>
-              </Reveal>
-            ))}
-          </div>
-        </section>
         <section id="about" className="about-section">
           <div className="section-marker">
-            <span>04 / YOUR PARTNER FROM PROBLEM TO DELIVERY</span>
+            <span>03 / FIELD NOTES</span>
             <span>ANURAG PATIAL</span>
           </div>
           <div className="about-grid">
@@ -772,9 +720,9 @@ export default function App() {
               <div className="monogram-art" aria-hidden="true">
                 a<span>p</span>
                 <small>
-                  CURIOUS BY DEFAULT.
+                  ANURAG PATIAL
                   <br />
-                  BUSINESS FIRST.
+                  FIELD NOTES / 2023 — NOW
                 </small>
                 <i>↗</i>
               </div>
@@ -785,20 +733,13 @@ export default function App() {
               </span>
               <h2>
                 About
-                <br /><em>Anurag Patial.</em>
+                <br />
+                <em>Anurag Patial.</em>
               </h2>
               <p>
-                A business rarely needs technology for its own sake. It needs
-                customers to understand the offer, a store that is easier to
-                navigate, and a team that can spend less time on repetitive
-                work.
-              </p>
-              <p>
-                Based in Mohali, India, I combine hands-on experience in web
-                applications, e-commerce, Salesforce, and automation to connect
-                the customer experience with the work happening behind it. I
-                help define the problem, recommend a practical scope, and take
-                responsibility for implementation and handover.
+                I’m Anurag Patial. I help businesses build storefronts and
+                connect customer orders and inquiries to the systems their teams
+                use. I work in Mohali, India.
               </p>
               <div className="experience-lines">
                 <div>
@@ -831,45 +772,6 @@ export default function App() {
                 Read my résumé <ArrowUpRight size={16} />
               </a>
             </Reveal>
-          </div>
-        </section>
-        <section className="faq-section">
-          <div>
-            <span className="eyebrow">A FEW USEFUL ANSWERS</span>
-            <h2>
-              Before we
-              <br />
-              <em>get started.</em>
-            </h2>
-          </div>
-          <div>
-            {[
-              [
-                "Can you improve an existing website?",
-                "Yes. I can work on an existing React website or Shopify storefront, fix issues, develop new sections, and improve the experience without starting everything from scratch.",
-              ],
-              [
-                "What can you automate?",
-                "Workflows between tools that have suitable APIs or supported n8n integrations: capturing inquiries, updating records, sending notifications, and reducing repeated data entry. We confirm access and feasibility before agreeing on the scope.",
-              ],
-              [
-                "How much does a project cost?",
-                "Pricing depends on scope, integrations, and complexity. Share what you need and your budget; we can define a practical first version before committing to a larger build.",
-              ],
-              [
-                "What should I include in my inquiry?",
-                "Your current website (if you have one), the problem you want to solve, any examples you like, your target timeline, and a budget range. A rough idea is enough to start a conversation.",
-              ],
-            ].map(([q, a]) => (
-              <details key={q}>
-                <summary>
-                  {q}
-                  <Plus className="faq-plus" size={18} />
-                  <Minus className="faq-minus" size={18} />
-                </summary>
-                <p>{a}</p>
-              </details>
-            ))}
           </div>
         </section>
         <Contact focus={inquiryFocus} onFocusChange={setInquiryFocus} />
