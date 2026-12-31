@@ -62,7 +62,9 @@ export default function Dusk() {
       scene = el.firstElementChild as HTMLElement;
     const canvas = el.querySelector("canvas")!,
       ctx = canvas.getContext("2d");
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const reduced = matchMedia(
+      "(prefers-reduced-motion: reduce), (max-height: 520px)",
+    );
     let frame = 0,
       last = 0,
       w = 0,
@@ -119,11 +121,50 @@ export default function Dusk() {
         ctx.stroke();
       }
     }
+    let camera = 0,
+      goal = 0,
+      previous = 0;
+    const backdrop = scene.querySelector<HTMLImageElement>(".range")!;
+    let gate = 0.832;
+    const foot = scene.querySelector<HTMLElement>(".skyFoot")!;
     function update() {
+      goal = reduced.matches
+        ? 0
+        : Math.min(
+            1,
+            Math.max(
+              0,
+              -el.getBoundingClientRect().top /
+                Math.max(1, el.offsetHeight - h),
+            ),
+          );
+      if (!camera && goal !== p) camera = requestAnimationFrame(move);
+    }
+    function move(now: number) {
+      const dt = previous ? Math.min(now - previous, 50) : 16;
+      previous = now;
+      p += (goal - p) * (1 - Math.exp(-dt / 75));
+      if (Math.abs(goal - p) < 0.001 || reduced.matches) {
+        p = goal;
+        camera = 0;
+        previous = 0;
+      } else camera = requestAnimationFrame(move);
+
       const top = el.getBoundingClientRect().top;
-      p = Math.min(1, Math.max(0, -top / Math.max(1, el.offsetHeight - h)));
-      const reveal = Math.min(1, Math.max(0, (p - 0.55) / 0.45));
-      scene.style.setProperty("--zoom", String(1 + p * p * 2.8));
+      const reveal = Math.min(1, Math.max(0, (p - 0.44) / 0.34));
+      // Pan to the doorway without exposing the right edge of the photograph.
+      const approach = Math.min(
+        1,
+        4.5 * p * p * Math.min(0.68, (1 - gate) / (gate - 0.5)),
+      );
+      scene.style.setProperty("--zoom", String(1 + 4.5 * p * p));
+      scene.style.setProperty("--approach", String(approach));
+      scene.style.setProperty(
+        "--pan-to-gate",
+        (50 - gate * 100) * approach + "%",
+      );
+      scene.style.setProperty("--controls", String(Math.max(0, 1 - p * 3)));
+      foot.inert = p > 0.33;
       scene.style.setProperty("--fade", String(Math.max(0, 1 - p * 3)));
       scene.style.setProperty("--reveal", String(reveal));
       scene.style.setProperty("--progress", String(p));
@@ -136,7 +177,12 @@ export default function Dusk() {
     function resize() {
       canvas.width = w = scene.clientWidth;
       canvas.height = h = scene.clientHeight;
+      const crop = Math.max(0, (backdrop.clientHeight * (1672 / 941)) / w - 1);
+      const alignment = w <= 700 ? 0.86 : 0.76;
+      gate = Math.max(0.55, Math.min(0.96, 0.832 + (0.832 - alignment) * crop));
+      backdrop.style.transformOrigin = gate * 100 + "% 40%";
       update();
+      if (!camera) move(performance.now());
     }
     function pointer(e: PointerEvent) {
       pan = e.clientX / w - 0.5;
@@ -148,6 +194,7 @@ export default function Dusk() {
     reduced.addEventListener("change", resize);
     scene.addEventListener("pointermove", pointer);
     return () => {
+      cancelAnimationFrame(camera);
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", resize);

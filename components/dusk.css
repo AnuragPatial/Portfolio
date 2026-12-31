@@ -103,8 +103,8 @@
   object-position: 76% 42%;
   transform-origin: 84% 40%;
   transform: scale(calc(1.015 * var(--zoom, 1)));
-  translate: var(--pan, 0px) 0;
-  transition: translate 0.3s;
+  translate: calc(var(--pan, 0px) + var(--pan-to-gate, 0px))
+    calc(10% * var(--approach, 0));
 }
 .dusk:after {
   content: "";
@@ -242,7 +242,7 @@
     bottom: 2%;
   }
 }
-@media (prefers-reduced-motion: reduce), (max-height: 510px) {
+@media (prefers-reduced-motion: reduce), (max-height: 520px) {
   .duskTrack {
     height: auto;
   }

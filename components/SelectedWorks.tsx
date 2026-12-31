@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
+import Lightning from "./Lightning";
 import "./selected.css";
 
 type Project = { visual: string; name: string; url: string; github: string };
@@ -42,14 +43,28 @@ function useGather() {
     }
     function render() {
       frame = 0;
-      if (reduced.matches) return;
+      if (reduced.matches) {
+        pin.inert = false;
+        return;
+      }
       const rect = stage.getBoundingClientRect();
+      const overlap = section.getBoundingClientRect().top - rect.top;
+      const approach = clamp(-rect.top / Math.max(1, overlap));
       const progress = clamp(
-        -rect.top / Math.max(1, rect.height - pin.clientHeight),
+        (-rect.top - overlap) /
+          Math.max(1, rect.height - overlap - pin.clientHeight),
       );
       const gather = ease(clamp(progress / 0.3));
       const expand = ease(clamp((progress - 0.3) / 0.32));
       const ready = progress >= 0.62;
+      // The pin starts at the top of Dusk. Open from a shared vanishing point.
+      const entry = ease(clamp((approach - 0.4) / 0.56));
+      section.style.setProperty(
+        "--electric",
+        String(clamp((approach - 0.24) / 0.48)),
+      );
+      pin.inert = entry < 0.5;
+      pin.style.setProperty("--entry", String(entry));
       grid.style.visibility = ready ? "hidden" : "inherit";
       pin.style.setProperty("--label", String(1 - gather));
       lead.style.visibility = ready ? "visible" : "hidden";
@@ -60,7 +75,9 @@ function useGather() {
       if (!ready)
         tiles.forEach((tile, i) => {
           const { x, y } = offsets[i];
-          tile.style.transform = `translate3d(${x * gather}px,${y * gather}px,0) scale(${1 + (scale - 1) * expand})`;
+          const convergence = 1 - entry + gather;
+          const size = 0.12 + 0.88 * entry + (scale - 1) * expand;
+          tile.style.transform = `translate3d(${x * convergence}px,${y * convergence}px,0) scale(${size})`;
           tile.style.visibility = i && progress >= 0.3 ? "hidden" : "inherit";
         });
       for (const story of rest) {
@@ -168,6 +185,7 @@ export default function SelectedWorks({
   }
   return (
     <section ref={root} id="work" aria-label="Selected works">
+      <Lightning />
       <div className="gather">
         <div className="workPin">
           <h2>
