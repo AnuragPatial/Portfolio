@@ -43,11 +43,6 @@
 .nightSky canvas.ridges {
   width: 108%;
   transform: translateX(var(--drift, 0%));
-  background: radial-gradient(
-    ellipse at 42% 89%,
-    rgba(255, 168, 94, var(--dawn, 0)),
-    transparent 54%
-  );
 }
 .nightIntro,
 .nightChapter {
@@ -279,4 +274,11 @@
   .nightBar, .starSteps {
     opacity: var(--reveal, 0);
   }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-height: 551px) {
+  .nightSky canvas.ridges { translate: 0 calc(48% * var(--lift,0)); }
+  .nightSky { translate: 0 calc(21% * var(--lift,0)); }
+  .nightChapter { opacity: calc(var(--ink-alpha,1) * var(--depart,1)); }
+  .nightStage .nightBar, .nightStage .starSteps {opacity: calc(var(--reveal,0) * var(--depart,1));}
 }

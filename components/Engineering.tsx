@@ -142,7 +142,7 @@ export default function Engineering() {
       const reveal = dissolve(0.53, 1);
       list.style.setProperty("--exit", String(exit));
       if (list.inert !== (exit > 0.6)) list.inert = exit > 0.6;
-      if (stage.inert !== (reveal < 0.4)) stage.inert = reveal < 0.4;
+      stage.inert = reveal < 0.4 || p > 0.896;
       stage.style.setProperty("--entry", String(entry));
       stage.style.setProperty("--reveal", String(reveal));
       const index =
@@ -153,7 +153,10 @@ export default function Engineering() {
           ? clamp((0.155 - p) / 0.04)
           : clamp((0.09 - Math.abs(stops[index] - Math.min(0.785, p))) / 0.038);
       stage.style.setProperty("--ink-alpha", String(0.12 + 0.88 * fade));
-      stage.style.setProperty("--dawn", String(clamp((p - 0.84) / 0.16)));
+      const lift = clamp((p - 0.84) / 0.16);
+      stage.style.setProperty("--lift", String(lift));
+      stage.style.setProperty("--depart", String(1 - clamp(lift * 3)));
+
       stage.style.setProperty("--drift", String(-4 * p) + "%");
       stage.style.setProperty(
         "--cool",

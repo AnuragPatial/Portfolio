@@ -9,15 +9,13 @@ import {
   Linkedin,
   Check,
   Copy,
-  Globe,
-  Workflow,
-  ShoppingBag,
   Play,
   Plus,
 } from "lucide-react";
 import emailjs from "@emailjs/browser";
 import SelectedWorks from "./components/SelectedWorks";
 import Dusk from "./components/Dusk";
+import Services from "./components/Services";
 import Engineering from "./components/Engineering";
 import "./index.css";
 import "./workshop.css";
@@ -533,59 +531,7 @@ export default function App() {
           memory={<MemoryTrial />}
         />
         <Engineering />
-        <section id="services" className="services-section">
-          <div className="section-marker">
-            <span>SERVICES</span>
-            <span>WEB / COMMERCE / AUTOMATION</span>
-          </div>
-          <Reveal className="services-heading">
-            <h2>Services</h2>
-          </Reveal>
-          <div className="service-list">
-            {[
-              {
-                icon: Globe,
-                no: "01",
-                name: "Business websites",
-                body: "Make your offer easier to understand and your business easier to contact. Strategy, page structure, and a responsive website built around your customer’s next decision.",
-                tags: "WEBSITE STRATEGY / CUSTOMER JOURNEY / IMPLEMENTATION",
-                service: "Website",
-                path: "/services/business-websites/",
-              },
-              {
-                icon: ShoppingBag,
-                no: "02",
-                name: "Shopify stores",
-                body: "Bring clarity to product discovery, strengthen the shopping experience, and adapt your storefront to how your business works. From custom Shopify sections to commerce integrations.",
-                tags: "COMMERCE / PRODUCT DISCOVERY / STOREFRONT SYSTEMS",
-                service: "Commerce",
-                path: "/services/shopify-development/",
-              },
-              {
-                icon: Workflow,
-                no: "03",
-                name: "Workflow automation",
-                body: "Connect the tools your team already uses. Map the process, automate repeated steps, and make exceptions visible so important work does not disappear between systems.",
-                tags: "WORKFLOW DESIGN / AUTOMATION / SYSTEM INTEGRATION",
-                service: "Automation",
-                path: "/services/workflow-automation/",
-              },
-            ].map((s) => (
-              <Reveal key={s.no}>
-                <a className="service-item" href={s.path}>
-                  <span className="service-number">{s.no}</span>
-                  <s.icon size={27} strokeWidth={1.3} />
-                  <div>
-                    <h3>{s.name}</h3>
-                    <p>{s.body}</p>
-                    <small>{s.tags}</small>
-                  </div>
-                  <ArrowUpRight className="service-arrow" />
-                </a>
-              </Reveal>
-            ))}
-          </div>
-        </section>
+        <Services />
         <section id="about" className="about-section">
           <div className="section-marker">
             <span>03 / FIELD NOTES</span>
