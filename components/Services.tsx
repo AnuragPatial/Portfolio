@@ -63,6 +63,7 @@ export default function Services() {
       "(prefers-reduced-motion: reduce), (max-height:550px)",
     );
     let stars: ReturnType<typeof import("./galaxy").galaxy> | undefined;
+    let selected = -1;
     let visible = false,
       disposed = false,
       loading = false,
@@ -80,7 +81,8 @@ export default function Services() {
     }
     function render(now: number) {
       id = 0;
-      const dt = Math.min(100, now - last);
+      const elapsed = now - last;
+      const dt = Math.min(64, elapsed);
       last = now;
       const h = stage.clientHeight;
       const target = Math.max(
@@ -91,33 +93,28 @@ export default function Services() {
       p =
         p === -1 || Math.abs(target - p) < 0.0002
           ? target
-          : p + (target - p) * (1 - Math.exp(-dt / 68));
-      const first = smooth(0.085, 0.195, p),
-        second = smooth(0.33, 0.46, p),
-        third = smooth(0.59, 0.72, p);
+          : p + (target - p) * (1 - Math.exp(-elapsed / 110));
       if (changed) {
-        const enter = smooth(-0.155, -0.025, p),
-          exit = smooth(0.884, 1, p);
-        const show = smooth(-0.055, 0, p) * (1 - smooth(0.865, 0.96, p));
-        const weights = [1 - first, first - second, second - third, third];
-        const selected = weights.indexOf(Math.max(...weights));
-        setActive(selected);
+        // Keep the sky scroll-driven, but let each caption finish its transition.
+        // A small dead band prevents trackpad jitter from retriggering a cut.
+        const boundaries = [0.14, 0.395, 0.655];
+        let next = 0;
+        for (const boundary of boundaries) {
+          const bias = selected < 0 ? 0 : selected > next ? -0.012 : 0.012;
+          if (target <= boundary + bias) break;
+          next++;
+        }
+        if (next !== selected) {
+          selected = next;
+          setActive(next);
+          frames.forEach((frame, i) => {
+            frame.inert = i !== next;
+          });
+        }
+        const show = smooth(-0.055, 0, target);
         stage.inert = show < 0.45;
-        stage.style.opacity = String(enter);
-        stage.style.setProperty("--haze", String(exit));
+        stage.style.opacity = String(smooth(-0.155, -0.025, target));
         stage.style.setProperty("--show", String(show));
-        frames.forEach((frame, i) => {
-          const alpha = weights[i] * show;
-          frame.inert = i !== selected;
-          frame.style.opacity = String(alpha);
-          frame.style.visibility = alpha === 0 ? "hidden" : "visible";
-          frame.style.transform =
-            "scale(" +
-            (1 + (p > stops[i] ? 1 : -1) * (1 - alpha) * 0.105) +
-            ")";
-          frame.style.filter =
-            alpha > 0 && alpha < 1 ? "blur(" + (1 - alpha) * 7 + "px)" : "none";
-        });
       }
       if (!pause.current) {
         time += dt / 1000;
@@ -144,12 +141,12 @@ export default function Services() {
       cancelAnimationFrame(id);
       id = 0;
       p = -1;
+      selected = -1;
       if (reduced.matches) {
         stage.inert = false;
         stage.style.removeProperty("opacity");
         frames.forEach((f) => {
           f.inert = false;
-          f.removeAttribute("style");
         });
         return;
       }

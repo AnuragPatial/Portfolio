@@ -15,7 +15,6 @@
 }
 .orbitSpace,
 .orbitSpace canvas,
-.orbitStage:after,
 .orbitSpace:after {
   position: absolute;
   inset: 0;
@@ -43,8 +42,7 @@
 .orbitSpace canvas {
   mix-blend-mode: screen;
 }
-.orbitSpace:after,
-.orbitStage:after {
+.orbitSpace:after {
   content: "";
 }
 .orbitSpace:after {
@@ -179,6 +177,7 @@
 }
 @media (prefers-reduced-motion: no-preference) and (min-height: 551px) {
   #root main > #services {
+    background: #03040a;
     margin-top: -100svh;
     height: 480svh;
     /* Cancel Engineering's dynamic stage height, keeping both anchors stable. */
@@ -197,13 +196,17 @@
   .orbitStage:not([inert]) {
     pointer-events: auto;
   }
-  .orbitStage:after {
-    background: linear-gradient(transparent, #e7eadf40 36%, #e7eadf 98%);
-    opacity: var(--haze, 0);
-  }
   .orbitFrame {
     position: absolute;
     inset: 0 8%;
+    opacity: var(--show, 0);
+    transform: translate3d(0, 0, 0);
+    transition: opacity 340ms ease-out 110ms, transform 480ms cubic-bezier(.22,.61,.36,1);
+  }
+  .orbitFrame[inert] {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+    transition: opacity 160ms ease-in, transform 220ms ease-in;
   }
   article.orbitFrame {
     right: 47%;
@@ -271,6 +274,8 @@
   article.orbitFrame,
   article.orbitFrame:nth-of-type(2) {
     position: relative;
+    opacity: 1;
+    transition: none;
     left: auto;
     right: auto;
     min-height: 72svh;

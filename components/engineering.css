@@ -253,7 +253,7 @@
 @media (prefers-reduced-motion: no-preference) and (min-height: 551px) {
   #root main > #engineering {
     display: flow-root;
-    background: transparent;
+    background: #06090e;
     pointer-events: none;
   }
   .nightStage {
