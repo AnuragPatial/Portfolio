@@ -44,7 +44,7 @@ const projects = [
     name: "Street Bill",
     category: "SNEAKER & STREETWEAR COMMERCE",
     type: "Commerce",
-    text: "A Danish sneaker and streetwear storefront with brand-led navigation, collection discovery, and product browsing across an extensive catalog.",
+    text: "Shoppers can start with a sneaker brand or browse a collection to find shoes and streetwear in this Danish store.",
     stack: "E-commerce / Product discovery",
     url: "https://street-bill.dk/",
     github: "",
@@ -55,7 +55,7 @@ const projects = [
     name: "Hike Summit",
     category: "OUTDOOR CLOTHING & EQUIPMENT",
     type: "Commerce",
-    text: "An outdoor commerce experience bringing clothing, footwear, and equipment into one catalog, with category-led browsing for different activities and needs.",
+    text: "Hikers can browse by activity to find footwear, clothing and equipment for the same trip.",
     stack: "E-commerce / Catalog experience",
     url: "https://hike-summit.com/",
     github: "",
@@ -66,7 +66,7 @@ const projects = [
     name: "Burgertech",
     category: "ORDERING EXPERIENCE",
     type: "Websites",
-    text: "From browsing the menu to placing an order. A self-service food ordering interface with a complete order and payment flow.",
+    text: "Customers choose a meal, check their order and pay at a self-service kiosk.",
     stack: "React / Node.js / Payments",
     url: "https://burgertech-kiosk.vercel.app",
     github: "https://github.com/AnuragPatial/burgertech-kiosk",
@@ -77,7 +77,7 @@ const projects = [
     name: "Cognitive Focus",
     category: "INTERACTIVE WEB APP",
     type: "Websites",
-    text: "A browser-based sequence challenge. Built around a simple loop: observe, remember, and repeat.",
+    text: "Watch the sequence, repeat it from memory and see how long you can keep up.",
     stack: "React / Interactive UI",
     url: "https://cognitive-focus.vercel.app/",
     github: "",
@@ -446,7 +446,11 @@ function Contact({
 }
 export default function App() {
   const [hydrated, setHydrated] = useState(false);
-  useEffect(() => setHydrated(true), []);
+  useEffect(() => {
+    if (window.WebGL2RenderingContext && document.createElement("canvas").getContext("webgl2")) {
+      setHydrated(true);
+    }
+  }, []);
   const [menu, setMenu] = useState(false);
   const [inquiryFocus, setInquiryFocus] = useState("Website");
   const [filter, setFilter] = useState("All");
@@ -504,21 +508,17 @@ export default function App() {
         <section className="hero">
           <div className="hero-top">
             <span className="eyebrow">
-              <i /> WEB, COMMERCE & AUTOMATION SPECIALIST
+              <i /> FULL-STACK & SALESFORCE DEVELOPER
             </span>
             <span className="edition">PORTFOLIO / 2026</span>
           </div>
           <div className="hero-grid">
             <Reveal className="hero-copy">
-              <h1>
-                Your business.
-                <br />
-                <em>Working better.</em>
-              </h1>
+              <h1>Anurag<br /><em>Patial</em><span>.</span></h1>
               <p>
-                I’m Anurag Patial. I help businesses turn an unclear online
-                presence, a frustrating storefront, or repetitive manual work
-                into a practical system that supports the way they operate.
+                I’m Anurag Patial. I help businesses sell online and automate
+                what happens next, from a customer’s first order to the
+                follow-up in Salesforce.
               </p>
               <div className="hero-actions">
                 <InteractiveHoverButton
@@ -528,27 +528,25 @@ export default function App() {
                     })
                   }
                 >
-                  Discuss your business
+                  Start a project
                 </InteractiveHoverButton>
                 <a href="#work" className="text-link">
-                  See selected projects <ArrowDown size={16} />
+                  View work <ArrowDown size={16} />
                 </a>
               </div>
             </Reveal>
             <div className="hero-object" ref={sceneRef}>
               <div className="object-topline">
-                <span>AP—01 / THE DIGITAL WORKSHOP</span>
-                <span className="live-dot">LIVE 3D</span>
+                <span>FIG. 01 / WORKSHOP</span>
+                <span className="live-dot">3D</span>
               </div>
               <SceneBoundary>
                 <Suspense
                   fallback={
-                    <div className="scene-fallback">
-                      ASSEMBLING THE WORKSHOP…
-                    </div>
+                    <WorkshopFallback />
                   }
                 >
-                  {hydrated ? (
+                  {hydrated && !reduce ? (
                     <StudioScene active={!paused && !reduce && visible} />
                   ) : (
                     <WorkshopFallback />
@@ -556,46 +554,38 @@ export default function App() {
                 </Suspense>
               </SceneBoundary>
               <div className="object-caption">
-                <span>IDEA → INTERFACE → CONNECTED SYSTEM</span>
-                <button
+                <span>WEB / COMMERCE / AUTOMATION</span>
+                {hydrated && !reduce && (<button
                   onClick={() => setPaused(!paused)}
                   aria-label={
                     paused ? "Play 3D animation" : "Pause 3D animation"
                   }
                 >
                   {paused ? <Play size={13} /> : <Pause size={13} />}
-                </button>
+                </button>)}
               </div>
-              <span className="object-side">DESIGNED TO DO MORE.</span>
+
             </div>
           </div>
-          <div className="hero-bottom">
-            <span>CLEARER CUSTOMER JOURNEYS</span>
-            <span>BETTER COMMERCE EXPERIENCES</span>
-            <span>CONNECTED BUSINESS OPERATIONS</span>
-            <a href="#work">
-              SCROLL TO EXPLORE <ArrowDown size={13} />
-            </a>
+          <div className="service-index">
+            <a href="/services/business-websites/"><small>01</small>Business websites<ArrowUpRight /></a>
+            <a href="/services/shopify-development/"><small>02</small>Shopify stores<ArrowUpRight /></a>
+            <a href="/services/workflow-automation/"><small>03</small>Workflow automation<ArrowUpRight /></a>
           </div>
         </section>
-        <BusinessFit onSelect={setInquiryFocus} />
         <section id="work" className="work-section">
           <div className="section-marker">
-            <span>01 / SELECTED WORK</span>
-            <span>COMMERCE, EXPERIENCES & CONNECTED SYSTEMS</span>
+            <span>01 / PROJECT INDEX</span>
+            <span>SITES & DEMOS</span>
           </div>
           <div className="section-heading">
             <Reveal>
               <h2>
-                The work,
-                <br />
-                <em>in context.</em>
-              </h2>
+                Selected <em>work</em></h2>
             </Reveal>
             <div className="work-intro">
               <p>
-                Commerce projects, web experiences, and automation examples.
-                Explore the businesses and the experiences behind them.
+                Browse a sneaker catalog, try a restaurant kiosk, or follow a sales inquiry into a CRM.
               </p>
               <div className="filters" aria-label="Filter projects">
                 {["All", "Commerce", "Websites", "Automations"].map((x) => (
@@ -664,6 +654,7 @@ export default function App() {
               ))}
           </div>
         </section>
+        <BusinessFit onSelect={setInquiryFocus} />
         <section id="services" className="services-section">
           <div className="section-marker">
             <span>02 / WHAT I CAN DO FOR YOU</span>
@@ -671,9 +662,9 @@ export default function App() {
           </div>
           <Reveal className="services-heading">
             <h2>
-              Solve the bottleneck.
+              What I build
               <br />
-              <em>Build what matters.</em>
+              <em>for businesses.</em>
             </h2>
             <p>
               The right work starts with your customers, your team, and the
@@ -735,9 +726,9 @@ export default function App() {
           </div>
           <Reveal>
             <h2>
-              Good work starts
+              From first call
               <br />
-              with <em>good questions.</em>
+              to <em>launch.</em>
             </h2>
           </Reveal>
           <div className="process-grid">
@@ -793,8 +784,8 @@ export default function App() {
                 ANURAG PATIAL / WEB, COMMERCE & AUTOMATION
               </span>
               <h2>
-                A technical partner.
-                <br />A <em>business mindset.</em>
+                About
+                <br /><em>Anurag Patial.</em>
               </h2>
               <p>
                 A business rarely needs technology for its own sake. It needs
