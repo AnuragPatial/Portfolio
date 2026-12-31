@@ -18,9 +18,11 @@ import {
 } from "lucide-react";
 import emailjs from "@emailjs/browser";
 import LayeredProjectVisual from "./components/LayeredProjectVisual";
-import { Cover, Assembly } from "./components/Workshop";
+import Dusk from "./components/Dusk";
+import { Assembly } from "./components/Workshop";
 import "./index.css";
 import "./workshop.css";
+import "./components/dusk.css";
 const EMAIL = "patyalanurag222@gmail.com";
 const projects = [
   {
@@ -509,46 +511,59 @@ export default function App() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <header>
-        <a href="#" className="wordmark" aria-label="Anurag Patial home">
-          ap<span>✳</span>
-        </a>
-        <nav className={menu ? "open" : ""} aria-label="Main navigation">
-          {[
-            ["Work", "work"],
-            ["Engineering", "engineering"],
-            ["Services", "services"],
-            ["About", "about"],
-          ].map(([name, id]) => (
-            <a key={id} href={`#${id}`} onClick={() => setMenu(false)}>
-              {name}
-            </a>
-          ))}
-          <a
-            className="nav-contact"
-            href="#contact"
-            onClick={() => setMenu(false)}
+      <header
+        className="skyHeader"
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            setMenu(false);
+            e.currentTarget.querySelector("button")?.focus();
+          }
+        }}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setMenu(false);
+        }}
+      >
+        <a href="#" aria-label="Anurag Patial home" className="skyLogo">
+          <svg
+            width="54"
+            height="36"
+            viewBox="0 0 54 36"
+            fill="currentColor"
+            aria-hidden="true"
           >
-            Let’s talk <ArrowUpRight size={15} />
-          </a>
-        </nav>
+            <path d="M0 34 16 2h7L7 34zm12 0 11-22 4 8-4 8h6l3 6zm14-32h17a10 10 0 0 1 0 20h-6l6 12h-8L20 4l1-2h3l7 14h12a4 4 0 0 0 0-8H29z" />
+          </svg>
+        </a>
         <button
-          className="menu-toggle"
-          aria-label={menu ? "Close navigation" : "Open navigation"}
           aria-expanded={menu}
+          aria-controls="skyLinks"
           onClick={() => setMenu(!menu)}
         >
-          {menu ? <X /> : <Menu />}
+          {menu ? <X size={18} /> : <Menu size={18} />}{" "}
+          {menu ? "Close" : "Menu"}
         </button>
+        <nav id="skyLinks" hidden={!menu} aria-label="Main navigation">
+          {["Work", "Engineering", "Services", "About"].map((name) => (
+            <a
+              key={name}
+              href={"#" + name.toLowerCase()}
+              onClick={() => setMenu(false)}
+            >
+              {name}
+              <ArrowUpRight size={16} />
+            </a>
+          ))}
+        </nav>
+        <a
+          className="skyContact"
+          href="#contact"
+          onClick={() => setMenu(false)}
+        >
+          Get in touch <ArrowUpRight size={17} />
+        </a>
       </header>
       <main id="main">
-        <Cover />
-        <div className="phone-bar">
-          <a href="#work">Work</a>
-          <a href="#engineering">Engineering</a>
-          <a href="#about">About</a>
-          <a href="#contact">Contact ↗</a>
-        </div>
+        <Dusk />
         <section id="work" className="work-section">
           <div className="section-marker">
             <span>SELECTED WORK</span>

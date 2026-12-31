@@ -1,4 +1,4 @@
-#root:has(.cover) {
+#root:has(.duskTrack) {
   --paper: #eeede7;
   --ink: #171819;
   --muted: #565653;
@@ -8,7 +8,7 @@
   color: var(--ink);
   --night: #111214;
 }
-#root:has(.cover) header {
+#root:has(.duskTrack) header {
   position: absolute;
   inset: 0 0 auto;
   background: transparent;
@@ -16,14 +16,14 @@
   border-color: #ffffff20;
   height: 84px;
 }
-#root:has(.cover) .nav-contact {
+#root:has(.duskTrack) .nav-contact {
   border-color: #ffffff60;
 }
-#root:has(.cover) .wordmark span,
+#root:has(.duskTrack) .wordmark span,
 .intro h1 span {
   color: var(--orange);
 }
-#root:has(.cover) .scroll-progress {
+#root:has(.duskTrack) .scroll-progress {
   height: 2px;
 }
 .cover-track {
@@ -310,7 +310,7 @@
   height: 44px;
   cursor: ew-resize;
 }
-#root:has(.cover) .about-section {
+#root:has(.duskTrack) .about-section {
   background: #ddddd7;
 }
 .about-section .monogram-art {
@@ -322,7 +322,7 @@
   color: #171819;
   letter-spacing: -0.11em;
 }
-#root:has(.cover) .contact-section {
+#root:has(.duskTrack) .contact-section {
   background: var(--paper);
 }
 .contact-grid > div:first-child {
@@ -386,7 +386,7 @@
   .desk-panel strong {
     margin-top: 15px;
   }
-  #root:has(.cover) header nav {
+  #root:has(.duskTrack) header nav {
     gap: 18px;
   }
   .contact-grid,
@@ -422,10 +422,10 @@
   }
 }
 @media (max-width: 700px) {
-  #root:has(.cover) header {
+  #root:has(.duskTrack) header {
     height: 64px;
   }
-  #root:has(.cover) nav {
+  #root:has(.duskTrack) nav {
     background: var(--night);
     top: 64px;
   }
@@ -497,7 +497,7 @@
   .phone-bar a:last-child {
     color: #ff8459;
   }
-  #root:has(.cover) footer {
+  #root:has(.duskTrack) footer {
     padding-bottom: calc(88px + env(safe-area-inset-bottom));
   }
   .work-section .project-grid {
@@ -668,7 +668,7 @@
 .work-section .project-title a {
   flex-shrink: 0;
 }
-#root:has(.cover)
+#root:has(.duskTrack)
   :is(
     .work-section,
     .assembly,
