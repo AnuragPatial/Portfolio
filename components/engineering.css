@@ -7,7 +7,9 @@
 #root main > #engineering {
   padding: 0;
   position: relative;
+  /* Keep scroll travel stable while mobile browser chrome changes height. */
   height: 540svh;
+  height: calc(440svh + 100dvh);
   scroll-margin-top: -90px;
   background: #06090e;
   color: #fffaf3;
@@ -15,6 +17,7 @@
 }
 .nightStage {
   height: 100svh;
+  height: 100dvh;
   position: sticky;
   top: 0;
   isolation: isolate;

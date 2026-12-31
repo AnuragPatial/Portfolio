@@ -16,7 +16,9 @@ export function galaxy(canvas: HTMLCanvasElement) {
     travel: { value: 0 },
     aspect: { value: 1 },
     ratio: { value: 1 },
-    pointer: { value: new THREE.Vector2() },
+    center: { value: new THREE.Vector2() },
+    angle: { value: 0 },
+    zoom: { value: 1 },
   };
   const material = new THREE.ShaderMaterial({
     uniforms,
@@ -24,19 +26,24 @@ export function galaxy(canvas: HTMLCanvasElement) {
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     vertexShader: `
- uniform float clock,travel,aspect,ratio;
- uniform vec2 pointer;
- varying float light, dust;
- void main(){
- float seed=fract(position.x*2351.);
- dust=step(.999,seed);
- float z=fract(position.z-clock*.002-travel*.28);
- vec2 xy=(position.xy-.5)*vec2(4.,3.);
- xy+=pointer*.045+vec2(.07*sin(clock*.09+travel*3.),.04*cos(clock*.12));
- gl_Position=vec4(xy/vec2(aspect,1.)/(z+.15),0.,1.);
- light=(.38+.62*seed)*(.7+.3*sin(clock*1.3+seed*80.))*smoothstep(0.,.12,z)*(1.-smoothstep(.85,1.,z));
- gl_PointSize=ratio*mix(.8+pow(seed,12.)*1.35/(z+.2),340.,dust);
- }`,
+      uniform float clock, travel, aspect, ratio, angle, zoom;
+      uniform vec2 center;
+      varying float light, dust;
+      void main() {
+        float seed = fract(position.x * 2351.);
+        dust = step(.999, seed);
+        // Continuous depth flow. Fade stars before wrapping to the far plane.
+        float z = fract(position.z - clock * .026 - travel * .14);
+        float nearStar = 1. - z;
+        float c = cos(angle), s = sin(angle);
+        vec2 xy = (position.xy - .5) * vec2(max(1.,aspect), 1.) * 1.85;
+        xy = mat2(c,s,-s,c) * xy * zoom / (.62 + .7 * z);
+        vec2 uv = center + xy / vec2(aspect,1.);
+        gl_Position = vec4(uv * vec2(2.,-2.) + vec2(-1.,1.),0.,1.);
+        float fade = smoothstep(0.,.16,z) * (1.-smoothstep(.82,1.,z));
+        light = (.43 + .54 * seed) * (.86 + .14 * sin(clock + seed*80.)) * fade;
+        gl_PointSize = ratio * mix(1. + pow(seed,8.) * (1.4 + 2.8 * nearStar),340.,dust);
+      }`,
     fragmentShader: `
  varying float light,dust;
  void main(){
@@ -53,7 +60,17 @@ export function galaxy(canvas: HTMLCanvasElement) {
     slow = 0,
     low = false;
   return {
-    draw(time: number, p: number, x: number, y: number, dt: number) {
+    draw(
+      time: number,
+      pose: {
+        cx: number;
+        cy: number;
+        angle: number;
+        zoom: number;
+        travel: number;
+      },
+      dt: number,
+    ) {
       if (!low && dt > 38 && ++slow > 40) {
         low = true;
         w = 0;
@@ -73,8 +90,10 @@ export function galaxy(canvas: HTMLCanvasElement) {
         geometry.setDrawRange(0, (mobile ? 8000 : 30000) * (low ? 0.5 : 1));
       }
       uniforms.clock.value = time;
-      uniforms.travel.value = p;
-      uniforms.pointer.value.set(x, y);
+      uniforms.travel.value = pose.travel;
+      uniforms.center.value.set(pose.cx, pose.cy);
+      uniforms.angle.value = pose.angle;
+      uniforms.zoom.value = pose.zoom;
       renderer.render(scene, camera);
     },
     dispose() {

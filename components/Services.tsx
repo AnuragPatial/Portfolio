@@ -80,7 +80,7 @@ export default function Services() {
     }
     function render(now: number) {
       id = 0;
-      const dt = Math.min(65, now - last);
+      const dt = Math.min(100, now - last);
       last = now;
       const h = stage.clientHeight;
       const target = Math.max(
@@ -121,26 +121,23 @@ export default function Services() {
       }
       if (!pause.current) {
         time += dt / 1000;
-        px += (x - px) * 0.065;
-        py += (y - py) * 0.065;
+        const follow = 1 - Math.exp(-dt / 220);
+        px += (x - px) * follow;
+        py += (y - py) * follow;
       }
-      const compact = el.clientWidth <= 760;
-      const shift = first - 2 * second + 2 * third;
-      const cx = compact ? 50 + shift * 8 : 50 + shift * 24;
-      const cy = compact ? 27 : 44 + 6 * first - 12 * third;
+      // A single slow push through the sky, independent of the text crossfades.
+      const width = stage.clientWidth;
+      const compact = width <= 760;
+      const cx =
+        (compact ? 0.55 - 0.1 * p : 0.61 - 0.19 * p) +
+        px * 0.018 +
+        Math.sin(time * 0.075) * 0.012;
+      const cy = (compact ? 0.28 - 0.06 * p : 0.46 - 0.14 * p) + py * 0.018;
       const angle =
-        -26 + first * 8 - second * 17 + third * 11 + Math.sin(time * 0.085) * 2;
-      photo.style.transform =
-        "translate(-50%,-50%) translate(" +
-        (cx + px * 2 + Math.sin(time * 0.09) * 1.5) +
-        "vw," +
-        (cy + py * 2) +
-        "svh) rotate(" +
-        angle +
-        "deg) scale(" +
-        (1 + 0.42 * p) +
-        ")";
-      stars?.draw(time, p, px, py, dt);
+        ((-28 + 8 * p + Math.sin(time * 0.055) * 1.6) * Math.PI) / 180;
+      const zoom = 1 + 0.25 * p;
+      photo.style.transform = `translate(-50%, -50%) translate(${cx * width}px, ${cy * h}px) rotate(${angle}rad) scale(${zoom})`;
+      stars?.draw(time, { cx, cy, angle, zoom, travel: p }, dt);
       if (p !== target || !pause.current) request();
     }
     function sync() {

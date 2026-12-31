@@ -181,6 +181,9 @@
   #root main > #services {
     margin-top: -100svh;
     height: 480svh;
+    /* Cancel Engineering's dynamic stage height, keeping both anchors stable. */
+    margin-top: -100dvh;
+    height: calc(380svh + 100dvh);
     pointer-events: none;
   }
   .orbitStage {
@@ -188,6 +191,7 @@
     top: 0;
     margin-top: -70svh;
     height: 100svh;
+    height: 100dvh;
     opacity: 0;
   }
   .orbitStage:not([inert]) {
