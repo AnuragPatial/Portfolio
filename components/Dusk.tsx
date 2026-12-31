@@ -170,10 +170,7 @@ export default function Dusk() {
           </div>
           <h1>Anurag Patial</h1>
         </div>
-        <div className="projectGate" aria-hidden="true">
-          <img loading="lazy" src="/projects/street-bill.jpg" alt="" />
-          <span>Street Bill</span>
-        </div>
+        <div className="projectGate" aria-hidden="true" />
         <div className="skyFoot">
           <a href="#work">
             <ArrowDown size={18} />

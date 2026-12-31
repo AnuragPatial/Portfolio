@@ -3,7 +3,6 @@ import React, { useEffect, useRef, useState } from "react";
 import { motion, MotionConfig, useScroll } from "motion/react";
 import {
   ArrowUpRight,
-  ArrowDown,
   Menu,
   X,
   Github,
@@ -17,7 +16,7 @@ import {
   Plus,
 } from "lucide-react";
 import emailjs from "@emailjs/browser";
-import LayeredProjectVisual from "./components/LayeredProjectVisual";
+import SelectedWorks from "./components/SelectedWorks";
 import Dusk from "./components/Dusk";
 import { Assembly } from "./components/Workshop";
 import "./index.css";
@@ -235,71 +234,6 @@ function MemoryTrial() {
     </div>
   );
 }
-function ProjectVisual({ kind }: { kind: string }) {
-  if (kind === "street" || kind === "hike")
-    return <LayeredProjectVisual kind={kind} />;
-  if (kind === "guard")
-    return (
-      <div className="guard-art">
-        <div>
-          <small>FocusGuard</small>
-          <strong>15:00</strong>
-          <span>Short-form session</span>
-        </div>
-      </div>
-    );
-  if (kind === "flow") return <WorkflowDemo />;
-  if (kind === "burger")
-    return (
-      <div className="kiosk-preview">
-        <div className="mock-nav">
-          burgertech<span>MENU ↗</span>
-        </div>
-        <div className="kiosk-body">
-          <div>
-            <small>GOOD FOOD. ZERO WAIT.</small>
-            <strong>
-              Made to
-              <br />
-              hit the spot.
-            </strong>
-            <span className="mock-pill">Explore the menu ↗</span>
-          </div>
-          <div className="burger-art">
-            <i />
-            <i />
-            <i />
-            <i />
-            <i />
-          </div>
-        </div>
-        <div className="mock-foot">
-          FRESHLY MADE <span>CLICK. ORDER. ENJOY.</span>
-        </div>
-      </div>
-    );
-  if (kind === "focus") return <MemoryTrial />;
-  return (
-    <div className="restaurant-preview">
-      <div className="mock-nav">
-        THE TABLE <span>RESERVATIONS ↗</span>
-      </div>
-      <div className="restaurant-center">
-        <small>A PLACE TO SLOW DOWN</small>
-        <strong>
-          Good food.
-          <br />
-          <em>Better company.</em>
-        </strong>
-        <span className="plate">
-          <i />
-          <i />
-          <i />
-        </span>
-      </div>
-    </div>
-  );
-}
 function Contact({
   focus,
   onFocusChange,
@@ -474,7 +408,6 @@ function Contact({
   );
 }
 export default function App() {
-  const [archive, setArchive] = useState(false);
   const [menu, setMenu] = useState(false);
   const [active, setActive] = useState("");
   useEffect(() => {
@@ -500,14 +433,12 @@ export default function App() {
     };
   }, []);
   const [inquiryFocus, setInquiryFocus] = useState("Website");
-  const [filter, setFilter] = useState("All");
+
   const { scrollYProgress } = useScroll();
   const scaleX = scrollYProgress;
   useEffect(() => {
     const revealHash = () => {
       if (["#workflow", "#guard"].includes(location.hash)) {
-        setFilter("All");
-        setArchive(true);
         requestAnimationFrame(() =>
           document
             .querySelector(location.hash === "#guard" ? "#guard" : "#workflow")
@@ -596,113 +527,11 @@ export default function App() {
       </header>
       <main id="main">
         <Dusk />
-        <section id="work" className="work-section">
-          <div className="section-marker">
-            <span>SELECTED WORK</span>
-            <span>01 / PROJECT JOURNAL</span>
-          </div>
-          <div className="section-heading">
-            <Reveal>
-              <h2>
-                Project <em>journal</em>
-              </h2>
-            </Reveal>
-            <div className="work-intro">
-              <p>
-                Browse a sneaker catalog, try a restaurant kiosk, or follow a
-                sales inquiry into a CRM.
-              </p>
-              <div className="filters" aria-label="Filter projects">
-                {["All", "Commerce", "Websites", "Automations", "Mobile"].map(
-                  (x) => (
-                    <button
-                      aria-pressed={filter === x}
-                      className={filter === x ? "active" : ""}
-                      onClick={() => {
-                        setFilter(x);
-                        setArchive(x !== "All");
-                      }}
-                      key={x}
-                    >
-                      {x}
-                    </button>
-                  ),
-                )}
-              </div>
-            </div>
-          </div>
-          <div
-            className={"project-grid" + (archive ? " expanded" : "")}
-            key={filter}
-          >
-            {projects
-              .filter((p) => filter === "All" || p.type === filter)
-              .map((p) => (
-                <Reveal
-                  key={p.id}
-                  className={`project-card project-${p.visual}`}
-                >
-                  <div
-                    className="project-visual"
-                    id={
-                      p.visual === "flow"
-                        ? "workflow"
-                        : p.visual === "guard"
-                          ? "guard"
-                          : undefined
-                    }
-                  >
-                    <ProjectVisual kind={p.visual} />
-                  </div>
-                  <div className="project-meta">
-                    <span>
-                      {p.id} / {p.category}
-                    </span>
-                    <span>{p.stack}</span>
-                  </div>
-                  <div className="project-title">
-                    <h3>{p.name}</h3>
-                    {p.url && (
-                      <a
-                        href={p.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`Visit ${p.name}`}
-                      >
-                        <ArrowUpRight />
-                      </a>
-                    )}
-                  </div>
-                  <p>{p.text}</p>
-                  <div className="project-links">
-                    {p.url && (
-                      <a href={p.url} target="_blank" rel="noreferrer">
-                        Visit live site <ArrowUpRight size={14} />
-                      </a>
-                    )}
-                    {p.github && (
-                      <a href={p.github} target="_blank" rel="noreferrer">
-                        View code <Github size={13} />
-                      </a>
-                    )}
-                  </div>
-                  {!["flow", "street", "hike", "focus"].includes(p.visual) && (
-                    <span className="preview-note">INTERFACE STUDY</span>
-                  )}
-                </Reveal>
-              ))}
-          </div>
-          {filter === "All" && (
-            <button
-              className="archive"
-              aria-expanded={archive}
-              onClick={() => setArchive(!archive)}
-            >
-              {archive ? "Featured projects" : "Browse all seven projects"}{" "}
-              <ArrowDown size={16} />
-            </button>
-          )}
-        </section>
+        <SelectedWorks
+          projects={projects}
+          workflow={<WorkflowDemo />}
+          memory={<MemoryTrial />}
+        />
         <Assembly />
         <section id="services" className="services-section">
           <div className="section-marker">

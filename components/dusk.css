@@ -91,8 +91,7 @@
 .dusk canvas,
 .dusk:after,
 .arrival,
-.projectGate,
-.projectGate img {
+.projectGate {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -138,8 +137,7 @@
   margin-top: 11px;
   gap: 6px;
 }
-.arrival h1,
-.projectGate span {
+.arrival h1 {
   position: absolute;
   bottom: 13%;
   margin: 0 0 0 -0.055em;
@@ -192,18 +190,8 @@
 }
 .projectGate {
   opacity: var(--reveal, 0);
-  transform-origin: 84% 45%;
-  transform: translateZ(calc((var(--reveal, 0) - 1) * 1800px))
-    rotateY(calc((1 - var(--reveal, 0)) * -50deg));
-  background: #111;
-}
-.projectGate img {
-  object-fit: cover;
-  opacity: 0.55;
-}
-.projectGate span {
-  left: var(--edge);
-  z-index: 2;
+  background: #101010;
+  z-index: 3;
 }
 @media (max-width: 700px) {
   #root header.skyHeader {

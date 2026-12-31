@@ -118,7 +118,7 @@ for (const bad of [
 for (const url of ["https://street-bill.dk/", "https://hike-summit.com/"])
   assert(html.includes(`href="${url}"`), "Featured commerce project link");
 assert(!html.includes("INDEPENDENT DEVELOPER"), "Business-first positioning");
-assert.match(html, /<h1>Anurag<br\s*\/?><em>Patial<\/em>/, "Portfolio owner in primary heading");
+assert.match(html, /<h1>Anurag Patial<\/h1>/, "Portfolio owner in primary heading");
 const card = await readFile("dist/social-card.png");
 assert.equal(card.readUInt32BE(16), 1200);
 assert.equal(card.readUInt32BE(20), 630);
