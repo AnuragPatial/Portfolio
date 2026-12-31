@@ -93,6 +93,7 @@ export default function Dusk() {
           y = h * (0.45 + 0.67 / z);
         const length = (h * (0.03 + r * 0.14)) / z;
         const bend = length * (0.47 + 0.15 * Math.sin(t * 1.7 + u * 19 + v));
+        if (x < -length || x > w + length || y - length > h) continue;
         ctx.strokeStyle =
           r > 0.92 ? "rgba(245,155,74,.36)" : "rgba(12,10,9,.7)";
         ctx.lineWidth = 1.6 / z;
@@ -122,8 +123,7 @@ export default function Dusk() {
       }
     }
     let camera = 0,
-      goal = 0,
-      previous = 0;
+      goal = 0;
     const backdrop = scene.querySelector<HTMLImageElement>(".range")!;
     let gate = 0.832;
     const foot = scene.querySelector<HTMLElement>(".skyFoot")!;
@@ -140,16 +140,10 @@ export default function Dusk() {
           );
       if (!camera && goal !== p) camera = requestAnimationFrame(move);
     }
-    function move(now: number) {
-      const dt = previous ? Math.min(now - previous, 50) : 16;
-      previous = now;
-      p += (goal - p) * (1 - Math.exp(-dt / 75));
-      if (Math.abs(goal - p) < 0.001 || reduced.matches) {
-        p = goal;
-        camera = 0;
-        previous = 0;
-      } else camera = requestAnimationFrame(move);
-
+    function move() {
+      // Match the gallery's scroll sample instead of chasing it on a second timeline.
+      camera = 0;
+      p = goal;
       const top = el.getBoundingClientRect().top;
       const reveal = Math.min(1, Math.max(0, (p - 0.44) / 0.34));
       // Pan to the doorway without exposing the right edge of the photograph.
@@ -157,7 +151,7 @@ export default function Dusk() {
         1,
         4.5 * p * p * Math.min(0.68, (1 - gate) / (gate - 0.5)),
       );
-      scene.style.setProperty("--zoom", String(1 + 4.5 * p * p));
+      scene.style.setProperty("--zoom", String(1 + 4.5 * Math.min(p, 0.78) ** 2));
       scene.style.setProperty("--approach", String(approach));
       scene.style.setProperty(
         "--pan-to-gate",
@@ -175,14 +169,16 @@ export default function Dusk() {
         frame = requestAnimationFrame(draw);
     }
     function resize() {
-      canvas.width = w = scene.clientWidth;
-      canvas.height = h = scene.clientHeight;
+      w = scene.clientWidth;
+      h = scene.clientHeight;
+      if (canvas.width !== w) canvas.width = w;
+      if (canvas.height !== h) canvas.height = h;
       const crop = Math.max(0, (backdrop.clientHeight * (1672 / 941)) / w - 1);
       const alignment = w <= 700 ? 0.86 : 0.76;
       gate = Math.max(0.55, Math.min(0.96, 0.832 + (0.832 - alignment) * crop));
       backdrop.style.transformOrigin = gate * 100 + "% 40%";
       update();
-      if (!camera) move(performance.now());
+      if (!camera) move();
     }
     function pointer(e: PointerEvent) {
       pan = e.clientX / w - 0.5;
@@ -190,14 +186,15 @@ export default function Dusk() {
     }
     resize();
     window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", resize);
+    const observer = new ResizeObserver(resize);
+    observer.observe(scene);
     reduced.addEventListener("change", resize);
     scene.addEventListener("pointermove", pointer);
     return () => {
       cancelAnimationFrame(camera);
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", resize);
+      observer.disconnect();
       reduced.removeEventListener("change", resize);
       scene.removeEventListener("pointermove", pointer);
     };

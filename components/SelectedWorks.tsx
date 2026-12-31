@@ -56,6 +56,10 @@ function useGather() {
         (-rect.top - overlap) /
           Math.max(1, rect.height - overlap - pin.clientHeight),
       );
+      // Batch layout reads before changing tile transforms and inherited styles.
+      const boxes = rect.bottom < innerHeight + 100
+        ? rest.map((story) => story.getBoundingClientRect())
+        : [];
       const gather = ease(clamp(progress / 0.3));
       const expand = ease(clamp((progress - 0.3) / 0.32));
       const ready = progress >= 0.62;
@@ -65,7 +69,7 @@ function useGather() {
         "--electric",
         String(clamp((approach - 0.24) / 0.48)),
       );
-      pin.inert = entry < 0.5;
+      if (pin.inert !== (entry < 0.5)) pin.inert = entry < 0.5;
       pin.style.setProperty("--entry", String(entry));
       grid.style.visibility = ready ? "hidden" : "inherit";
       pin.style.setProperty("--label", String(1 - gather));
@@ -82,8 +86,8 @@ function useGather() {
           tile.style.transform = `translate3d(${x * convergence}px,${y * convergence}px,0) scale(${size})`;
           tile.style.visibility = i && progress >= 0.3 ? "hidden" : "inherit";
         });
-      for (const story of rest) {
-        const box = story.getBoundingClientRect();
+      for (const [i, box] of boxes.entries()) {
+        const story = rest[i];
         if (box.top > innerHeight + 100 || box.bottom < 0) continue;
         const amount = clamp(
           (innerHeight - box.top) / (innerHeight + box.height),

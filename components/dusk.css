@@ -77,12 +77,14 @@
 }
 .duskTrack {
   height: 220svh;
+  height: calc(120svh + 100dvh);
   background: #161617;
 }
 .dusk {
   position: sticky;
   top: 0;
   height: 100svh;
+  height: 100dvh;
   overflow: hidden;
   isolation: isolate;
   perspective: 1000px;

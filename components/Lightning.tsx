@@ -18,7 +18,9 @@ export default function Lightning() {
       last = now;
       const w = canvas.clientWidth,
         h = canvas.clientHeight;
-      const ratio = Math.min(devicePixelRatio, 1.5, 1800 / Math.max(w, h));
+      const top = canvas.parentElement!.getBoundingClientRect().top;
+      if (top > -0.2 * h && innerHeight > 520) return;
+      const ratio = Math.min(devicePixelRatio, w <= 820 ? 1.15 : 1.5, 1800 / Math.max(w, h));
       const width = Math.round(w * ratio),
         height = Math.round(h * ratio);
       if (!width || !height) return;
@@ -27,7 +29,7 @@ export default function Lightning() {
         canvas.height = height;
         ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
       }
-      const travel = -canvas.parentElement!.getBoundingClientRect().top / h;
+      const travel = -top / h;
       const t = now * 0.00042 + travel * 2.2;
       const amp = Math.min(w, h);
       const c = ctx!;
@@ -45,7 +47,7 @@ export default function Lightning() {
         c.strokeStyle = color;
         for (let strand = -3; strand <= 3; strand++) {
           const path = new Path2D();
-          for (let y = -8; y <= h + 8; y += 4) {
+          for (let y = -8; y <= h + 8; y += w <= 820 ? 6 : 4) {
             const u = y / h;
             const wave =
               0.17 +
