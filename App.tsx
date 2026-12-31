@@ -476,6 +476,29 @@ function Contact({
 export default function App() {
   const [archive, setArchive] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [active, setActive] = useState("");
+  useEffect(() => {
+    const sections =
+      document.querySelectorAll<HTMLElement>("main > section[id]");
+    const update = () => {
+      let current = "";
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= 100) current = section.id;
+      }
+      setActive(current);
+    };
+    const desktop = matchMedia("(min-width: 701px)");
+    const close = () => setMenu(false);
+    update();
+    desktop.addEventListener("change", close);
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      desktop.removeEventListener("change", close);
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
   const [inquiryFocus, setInquiryFocus] = useState("Website");
   const [filter, setFilter] = useState("All");
   const { scrollYProgress } = useScroll();
@@ -523,37 +546,46 @@ export default function App() {
           if (!e.currentTarget.contains(e.relatedTarget)) setMenu(false);
         }}
       >
-        <a href="#" aria-label="Anurag Patial home" className="skyLogo">
-          <svg
-            width="54"
-            height="36"
-            viewBox="0 0 54 36"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path d="M0 34 16 2h7L7 34zm12 0 11-22 4 8-4 8h6l3 6zm14-32h17a10 10 0 0 1 0 20h-6l6 12h-8L20 4l1-2h3l7 14h12a4 4 0 0 0 0-8H29z" />
-          </svg>
-        </a>
-        <button
-          aria-expanded={menu}
-          aria-controls="skyLinks"
-          onClick={() => setMenu(!menu)}
-        >
-          {menu ? <X size={18} /> : <Menu size={18} />}{" "}
-          {menu ? "Close" : "Menu"}
-        </button>
-        <nav id="skyLinks" hidden={!menu} aria-label="Main navigation">
-          {["Work", "Engineering", "Services", "About"].map((name) => (
-            <a
-              key={name}
-              href={"#" + name.toLowerCase()}
-              onClick={() => setMenu(false)}
+        <div className="skyIsland">
+          <a href="#" aria-label="Anurag Patial home" className="skyLogo">
+            <svg
+              width="54"
+              height="36"
+              viewBox="0 0 54 36"
+              fill="currentColor"
+              aria-hidden="true"
             >
-              {name}
-              <ArrowUpRight size={16} />
-            </a>
-          ))}
-        </nav>
+              <path d="M0 34 16 2h7L7 34zm12 0 11-22 4 8-4 8h6l3 6zm14-32h17a10 10 0 0 1 0 20h-6l6 12h-8L20 4l1-2h3l7 14h12a4 4 0 0 0 0-8H29z" />
+            </svg>
+          </a>
+          <button
+            aria-expanded={menu}
+            aria-controls="skyLinks"
+            onClick={() => setMenu(!menu)}
+          >
+            {menu ? <X size={18} /> : <Menu size={18} />}{" "}
+            {menu ? "Close" : "Menu"}
+          </button>
+          <nav
+            id="skyLinks"
+            className={menu ? "open" : ""}
+            aria-label="Main navigation"
+          >
+            {["Work", "Engineering", "Services", "About"].map((name) => (
+              <a
+                key={name}
+                href={"#" + name.toLowerCase()}
+                aria-current={
+                  active === name.toLowerCase() ? "location" : undefined
+                }
+                onClick={() => setMenu(false)}
+              >
+                {name}
+                <ArrowUpRight size={16} />
+              </a>
+            ))}
+          </nav>
+        </div>
         <a
           className="skyContact"
           href="#contact"
