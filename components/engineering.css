@@ -1,0 +1,253 @@
+@font-face {
+  font-family: InstrumentSerif;
+  src: url("/engineering/InstrumentSerif-Italic.ttf");
+  font-style: italic;
+  font-display: swap;
+}
+#root main > #engineering {
+  padding: 0;
+  position: relative;
+  height: 540svh;
+  scroll-margin-top: -90px;
+  background: #06090e;
+  color: #fffaf3;
+  font-family: "DM Sans", sans-serif;
+}
+.nightStage {
+  height: 100svh;
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  overflow: hidden;
+}
+.nightSky,
+.nightSky canvas,
+.nightSky:before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.nightSky {
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 65% 34% at 64% 89%, #dc936c99, transparent),
+    linear-gradient(#101010, #08111f 29%, #172e49 64%, #58687a 84%, #06090e);
+}
+.nightSky:before {
+  content: "";
+  background: linear-gradient(#080f1b, #204769 72%, #95cee9);
+  opacity: var(--cool, 0);
+}
+.nightSky canvas.ridges {
+  width: 108%;
+  transform: translateX(var(--drift, 0%));
+  background: radial-gradient(
+    ellipse at 42% 89%,
+    rgba(255, 168, 94, var(--dawn, 0)),
+    transparent 54%
+  );
+}
+.nightIntro,
+.nightChapter {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  display: flex;
+  align-items: center;
+  opacity: var(--ink-alpha, 1);
+}
+.nightStage [data-current="true"] {
+  visibility: visible;
+}
+.nightIntro {
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+.nightStage span {
+  font: 12px monospace;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+#engineering h2,
+#engineering h3 {
+  font:
+    400 min(10vw, 16svh)/0.94 "DM Sans",
+    sans-serif;
+  letter-spacing: -0.065em;
+  margin: 3vh 0;
+  text-transform: none;
+  color: inherit;
+}
+#engineering em {
+  display: block;
+  font:
+    italic 1.14em/0.95 InstrumentSerif,
+    serif;
+  letter-spacing: -0.04em;
+  color: #ffe5cd;
+}
+#engineering button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  background: none;
+  color: inherit;
+  border: none;
+  cursor: pointer;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+#engineering .nightIntro button,
+.nightChapter div a {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 15px;
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid #ffffff77;
+  padding: 10px 0;
+}
+.nightChapter {
+  padding: 0 9%;
+  gap: 4vw;
+}
+.nightChapter:nth-of-type(even) {
+  flex-direction: row-reverse;
+}
+.nightChapter > div {
+  width: 38vw;
+}
+#engineering h3 {
+  font-size: min(6.4vw, 11svh);
+}
+.nightChapter p {
+  font-size: clamp(16px, 1.32vw, 21px);
+  line-height: 1.5;
+  max-width: 39ch;
+  margin: 0 0 2vh;
+  color: #edf1f7;
+}
+.synergyShot {
+  width: 40vw;
+  box-shadow: 0 20px 60px #02071366;
+  outline: 1px solid #ffffff30;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.synergyShot img {
+  display: block;
+  width: 100%;
+}
+.starSteps {
+  position: absolute;
+  right: 2%;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+}
+.starSteps button:before {
+  content: "";
+  width: 12px;
+  height: 2px;
+  background: #ffffff80;
+  transition: width 0.3s;
+}
+.starSteps button:is(:hover, [aria-pressed="true"]):before {
+  width: 34px;
+  background: #ffe5cd;
+}
+.nightBar {
+  position: absolute;
+  bottom: 4%;
+  left: 5%;
+  right: 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+#engineering .nightBar button {
+  border-radius: 50%;
+  border: 1px solid #fff5;
+  pointer-events: auto;
+}
+#engineering[data-sky="static"] .nightBar button {
+  display: none;
+}
+@media (max-width: 760px) {
+  .nightChapter,
+  .nightChapter:nth-of-type(even) {
+    flex-direction: column-reverse;
+    justify-content: center;
+    gap: 3svh;
+    padding: 0 8%;
+  }
+  .nightChapter > div {
+    width: 100%;
+  }
+  .synergyShot {
+    width: min(84vw, 42svh);
+  }
+  #engineering h2 {
+    font-size: 16vw;
+  }
+  #engineering h3 {
+    font-size: min(12vw, 7.5svh);
+    margin: 1.5svh 0;
+  }
+  .nightChapter p {
+    font-size: 15px;
+    margin: 0;
+    line-height: 1.4;
+  }
+  .starSteps {
+    top: auto;
+    bottom: 3%;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    flex-direction: row;
+  }
+  .nightBar {
+    bottom: 3%;
+  }
+  .nightStage span {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce), (max-height: 550px) {
+  #root main > #engineering,
+  .nightStage {
+    height: auto;
+  }
+  .nightStage {
+    position: relative;
+  }
+  .nightIntro,
+  .nightChapter {
+    position: relative;
+    visibility: visible;
+    opacity: 1;
+    padding-block: 60px;
+    min-height: 80svh;
+  }
+  .nightSky {
+    height: 100svh;
+  }
+  .nightBar,
+  .starSteps,
+  #engineering .nightIntro button,
+  .meteorCanvas {
+    display: none;
+  }
+  #engineering h3 {
+    font-size: clamp(36px, 7vw, 96px);
+  }
+}
+.meteorCanvas { mix-blend-mode: screen; }

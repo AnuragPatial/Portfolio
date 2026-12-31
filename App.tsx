@@ -18,7 +18,7 @@ import {
 import emailjs from "@emailjs/browser";
 import SelectedWorks from "./components/SelectedWorks";
 import Dusk from "./components/Dusk";
-import { Assembly } from "./components/Workshop";
+import Engineering from "./components/Engineering";
 import "./index.css";
 import "./workshop.css";
 import "./components/dusk.css";
@@ -532,7 +532,7 @@ export default function App() {
           workflow={<WorkflowDemo />}
           memory={<MemoryTrial />}
         />
-        <Assembly />
+        <Engineering />
         <section id="services" className="services-section">
           <div className="section-marker">
             <span>SERVICES</span>
