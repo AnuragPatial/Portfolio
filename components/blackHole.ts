@@ -1,10 +1,12 @@
+import { cosmos, flight } from "./cosmos";
 import * as THREE from "three";
 
 // Screen-space lens model. The distant half of the disk wraps around the
 // shadow, while the near half spreads into a nearly edge-on plane.
 const fragmentShader = `
 varying vec2 screen;
-uniform float aspect, clockTime, approach, shift, mobile, pointer;
+${flight}
+uniform sampler2D universe;
 float hash(vec2 p) {
  vec3 q=fract(p.xyx*vec3(.1031,.11369,.13787));
  q+=dot(q,q.yzx+19.19);
@@ -31,18 +33,18 @@ float gas(float radius,float angle){
  return .16+f*f*.8;
 }
 void main(){
- vec2 center=mix(vec2(.5,.51),vec2(.245,.58),shift);
- center=mix(center,vec2(.5,mix(.72,.78,shift)),mobile);
- center.x+=.012*sin(clockTime*.14)+pointer*.014;
- vec2 p=(screen-center)*vec2(aspect,1.);
- float radius=mix(min(.35,.33*aspect),min(.19,.34*aspect),mobile);
- p/=radius*(.46+.54*approach)*(1.+.15*shift);
- float tilt=.115+.018*sin(clockTime*.16)+.044*shift;
+ vec2 center=hole();
+ vec2 p=(screen-center)*frame()/shadow();
+ float tilt=.115+.018*sin(clockTime*.16)+.044*shift+.51*(1.-closeUp())-.9*smoothstep(.24,.59,approach)*(1.-closeUp());
  p=mat2(cos(tilt),-sin(tilt),sin(tilt),cos(tilt))*p;
  float r=max(.0001,length(p)), a=atan(p.y,p.x);
- float lens=1.-.81/(r*r+.1);
- vec2 sky=p*lens+.006*clockTime;
- vec3 color=vec3(.008,.013,.025)+vec3(.8,.86,1.)*(stars(sky,18.)+stars(sky,39.)*.53);
+ vec2 uv=screen-(screen-center)*(.72/(r*r+.1));
+ vec2 sky=(uv-.5)*frame()*3.+vec2(approach*.63+clockTime*.009,approach*.42);
+ sky.y-=sky.x*.42;
+ float cloud=noise(sky*1.6)+.55*noise(sky*3.7)+.27*noise(sky*9.)+.14*noise(sky*24.)+.07*noise(sky*64.);
+ float haze=pow(max(.0,cloud-.41),3.)*exp(-abs(sky.y-.8*approach)*1.45);
+ vec3 color=vec3(.008,.013,.032)+haze*mix(vec3(.053,.15,.36),vec3(.19,.08,.29),noise(sky));
+ color+=texture2D(universe,uv).rgb*1.55;
  float side=clamp(.93-.46*p.x/r,.38,1.5);
  float rim=r-1.;
  float height=abs(p.y)/r;
@@ -52,8 +54,9 @@ void main(){
  float arc=exp(-bend*1.65)*(.5+.75*height);
  float plasma=gas(abs(rim)*1.6+.7,a)*arc+gas(.7+belt*.33+abs(p.x)*.08,a+p.x*.35)*band;
  float ring=exp(-abs(rim)*175.)*3.+.43*exp(-abs(rim)*32.);
- float luminous=(plasma*2.+ring)*side;
- float glow=.24*exp(-abs(rim)*3.)+.18*exp(-belt*.27);
+ float flare=exp(-pow(abs(approach-.61)*21.,2.));
+ float luminous=(plasma*2.+ring)*side*(1.+.68*flare);
+ float glow=.24*exp(-abs(rim)*3.)+.18*exp(-belt*.27)*exp(-.28*abs(p.x));
  color+=vec3(1.,.33,.085)*glow*side;
  color+=vec3(1.55,.58,.155)*luminous+vec3(.2,.12,.046)*pow(luminous,2.);
  // Sparse spiralling embers outside the photon ring.
@@ -73,6 +76,8 @@ export function createHole(canvas: HTMLCanvasElement) {
   if (!context) return;
   const renderer = new THREE.WebGLRenderer({ canvas, context });
   const uniforms = {
+    pixels: { value: 1 },
+    universe: { value: null as THREE.Texture | null },
     aspect: { value: 1 },
     clockTime: { value: 0 },
     approach: { value: 1 },
@@ -80,6 +85,8 @@ export function createHole(canvas: HTMLCanvasElement) {
     mobile: { value: 0 },
     pointer: { value: 0 },
   };
+  const field = cosmos(uniforms);
+  uniforms.universe.value = field.target.texture;
   const material = new THREE.ShaderMaterial({
     uniforms,
     depthTest: false,
@@ -106,7 +113,10 @@ export function createHole(canvas: HTMLCanvasElement) {
       }
       const rate =
         resolution *
-        Math.min(1.5, Math.sqrt((mobile ? 560000 : 1400000) / (w * h)));
+        Math.min(
+          mobile ? 1.2 : 1.5,
+          Math.sqrt((mobile ? 560000 : 1400000) / (w * h)),
+        );
       const width = Math.round(w * rate),
         height = Math.round(h * rate);
       if (canvas.width !== width || canvas.height !== height)
@@ -117,9 +127,19 @@ export function createHole(canvas: HTMLCanvasElement) {
       uniforms.shift.value = shift;
       uniforms.clockTime.value = time;
       uniforms.pointer.value = x;
+      uniforms.pixels.value = height / Math.sqrt(resolution);
+      field.target.setSize(width, height);
+      field.points.geometry.setDrawRange(
+        0,
+        Math.floor((mobile ? 21000 : 70000) * resolution),
+      );
+      renderer.setRenderTarget(field.target);
+      renderer.render(field.points, camera);
+      renderer.setRenderTarget(null);
       renderer.render(mesh, camera);
     },
     dispose() {
+      field.dispose();
       mesh.geometry.dispose();
       material.dispose();
       renderer.dispose();

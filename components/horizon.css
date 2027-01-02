@@ -135,7 +135,7 @@
   align-items: center;
 }
 .eventAddress {
-  margin-top: 20svh;
+  margin-top: 0;
   text-shadow:
     0 2px 10px #000,
     0 0 30px black;
@@ -238,7 +238,7 @@
 @media (prefers-reduced-motion: no-preference) and (min-height: 551px) and (scripting: enabled) {
   .eventRun {
     pointer-events: none;
-    height: 165svh;
+    height: 280svh;
   }
   .horizon[data-live] canvas {
     display: block;
@@ -343,7 +343,21 @@
   }
 }
 @media (max-width: 800px) {
-  .eventSky:has(.eventInvite[inert]) .eventPause {
+  .eventSky[data-form] .eventPause {
     visibility: hidden;
   }
+}
+/* Keep the email legible as the disk passes behind it on short screens. */
+.eventAddress {
+  position: relative;
+  isolation: isolate;
+}
+.eventAddress::before {
+  content: "";
+  position: absolute;
+  inset: -24px -14px;
+  background: #030407e6;
+  filter: blur(18px);
+  z-index: -1;
+  pointer-events: none;
 }

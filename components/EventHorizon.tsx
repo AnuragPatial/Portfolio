@@ -45,23 +45,31 @@ export default function EventHorizon({ children }: { children: ReactNode }) {
       const p =
         -wrapper.getBoundingClientRect().top / Math.max(1, runway.offsetHeight);
       const overlap = about?.dataset.layout === "film";
-      const entry = overlap ? ease(p / 0.28) : 1;
-      const shift = typing ? 1 : ease((p - 0.45) / 0.48);
-      const reveal = entry * (1 - ease((p - 0.41) / 0.18)) * (typing ? 0 : 1);
+      const entry = overlap ? ease(p / 0.165) : 1;
+      const flight = typing ? 1 : Math.max(0, Math.min(1, p / 0.84));
+      const shift = typing ? 1 : ease((p - 0.69) / 0.29);
+      const reveal =
+        entry *
+        (sky || !wrapper.hasAttribute("data-static")
+          ? ease((flight - 0.66) / 0.07)
+          : 1) *
+        (1 - ease((p - (stage.clientWidth <= 800 ? 0.65 : 0.69)) / 0.06)) *
+        (typing ? 0 : 1);
       stage.style.opacity = String(entry);
+      stage.toggleAttribute("data-form", p > 0.74);
       stage.inert = entry < 0.5;
       stage.style.setProperty("--shift", String(shift));
       intro.style.opacity = String(reveal);
       intro.inert = reveal < 0.5;
       if (polar && overlap) {
-        polar.style.setProperty("--departure", String(ease(p / 0.15)));
-        polar.toggleAttribute("data-exiting", p > 0.15);
+        polar.style.setProperty("--departure", String(ease(p / 0.1)));
+        polar.toggleAttribute("data-exiting", p > 0.1);
       } else clearExit();
       if (!pause.current) {
         time += dt * 0.001 * (typing ? 0.16 : 1);
         pan += (x - pan) * (1 - Math.exp(-dt / 240));
       }
-      if (entry > 0) sky?.draw(time, entry, shift, pan, dt);
+      if (entry > 0) sky?.draw(time, flight, shift, pan, dt);
       if (sky && entry > 0 && !pause.current) schedule();
     }
     function clearExit() {
@@ -89,10 +97,16 @@ export default function EventHorizon({ children }: { children: ReactNode }) {
             if (sky) {
               wrapper.dataset.live = "true";
               schedule();
+            } else {
+              wrapper.dataset.static = "true";
+              schedule();
             }
           })
           .catch(() => {
-            /* Keep the local poster when the renderer cannot load. */
+            if (!disposed) {
+              wrapper.dataset.static = "true";
+              schedule();
+            }
           });
       }
       schedule();
