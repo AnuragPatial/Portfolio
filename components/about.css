@@ -1,0 +1,299 @@
+#root main > #about {
+  display: flow-root;
+  position: relative;
+  background: #030c12;
+  padding: 0;
+  color: #f5f3ec;
+  font-family: "DM Sans", sans-serif;
+  scroll-margin-top: -90px;
+}
+.polarStage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  z-index: 6;
+  background: #030c12;
+  padding: 95px 0 60px;
+}
+.polarSky,
+.polarSky canvas,
+.polarSky:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.polarSky {
+  z-index: -1;
+  background: #071d29 url("/aurora.webp") center/cover;
+}
+.polarSky:after {
+  content: "";
+  background:
+    linear-gradient(90deg, #030c12b8 0%, #030c1255 42%, transparent 70%),
+    linear-gradient(0deg, #030c1288, transparent 35%);
+  opacity: calc(1 - var(--pan, 0));
+}
+.polarSky:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    270deg,
+    #030c12d9 0%,
+    #030c1280 45%,
+    transparent 75%
+  );
+  opacity: var(--pan, 1);
+}
+.polarSky .polarLight {
+  display: none;
+  height: 100lvh;
+}
+.polarIntro,
+.polarHistory {
+  position: relative;
+  width: min(43%, 580px);
+  margin-left: 9%;
+  text-shadow: 0 1px 15px #020a1099;
+}
+.polarHistory {
+  margin: 80px 0 0 49%;
+}
+.polarIntro > span,
+.polarHistory > span,
+.polarHistory small {
+  font: 12px var(--mono);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+#about h2,
+#about h3 {
+  font:
+    400 min(8vw, 12svh)/0.9 "DM Sans",
+    sans-serif;
+  letter-spacing: -0.07em;
+  margin: 2.4svh 0;
+  color: inherit;
+  text-transform: none;
+}
+#about h3 {
+  font-size: min(6.4vw, 10svh);
+}
+#about em {
+  font:
+    italic 1.11em/0.92 InstrumentSerif,
+    serif;
+  color: #c4ffe6;
+  letter-spacing: -0.04em;
+}
+.polarIntro em {
+  display: block;
+}
+.polarIntro strong,
+.polarHistory strong {
+  font-size: clamp(17px, 1.45vw, 24px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.polarIntro p {
+  font-size: clamp(15px, 1.17vw, 19px);
+  line-height: 1.5;
+  max-width: 46ch;
+  color: #e2ebe9;
+  margin: 1.5svh 0;
+}
+#about button,
+.polarHistory a {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: none;
+  border-bottom: 1px solid #fff8;
+  padding: 10px 0;
+  min-height: 44px;
+  font-size: 15px;
+}
+#about button:hover,
+.polarHistory a:hover {
+  color: #b9ffdc;
+}
+.polarHistory ol {
+  padding: 0;
+  margin: 2.8svh 0 1.4svh;
+  list-style: none;
+}
+.polarHistory li {
+  display: grid;
+  grid-template-columns: 33% 1fr;
+  border-top: 1px solid #e1fff940;
+  padding: clamp(10px, 1.7svh, 22px) 0;
+  align-items: baseline;
+}
+.polarHistory small {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.polarHistory li:first-child small {
+  color: #b9ffdc;
+}
+.polarHistory li:first-child small:before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+  margin-right: 7px;
+}
+.polarHistory li span {
+  display: block;
+  font-size: 14px;
+  color: #cad8d7;
+  margin-top: 4px;
+}
+#about .polarPause {
+  display: none;
+  position: absolute;
+  bottom: 3%;
+  right: 5%;
+  width: 44px;
+  border: 1px solid #fff6;
+  border-radius: 50%;
+  justify-content: center;
+}
+#about:not([data-layout="film"]) .polarIntro button {
+  visibility: hidden;
+}
+@media (max-width: 960px) {
+  .polarIntro,
+  .polarHistory {
+    inset-inline: 0;
+    width: min(86%, 490px);
+    margin-inline: auto;
+  }
+  .polarIntro {
+    text-align: center;
+  }
+  .polarIntro p {
+    margin-inline: auto;
+  }
+  #about h2 {
+    font-size: min(17vw, 11svh);
+  }
+  #about h3 {
+    font-size: min(12vw, 9svh);
+  }
+  .polarHistory small {
+    font-size: 10px;
+  }
+  .polarHistory li {
+    grid-template-columns: 32% 1fr;
+  }
+  .polarSky:after,
+  .polarSky:before {
+    background: linear-gradient(
+      transparent 9%,
+      #030c1280 32%,
+      #030c12bd 62%,
+      #030c1277
+    );
+  }
+}
+@media (max-width: 480px) {
+  .polarIntro strong {
+    display: block;
+    max-width: 27ch;
+    margin: auto;
+  }
+  .polarIntro p {
+    font-size: 14px;
+    line-height: 1.42;
+  }
+  .polarHistory li {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .polarHistory li span {
+    font-size: 13px;
+    margin-top: 1px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (min-height: 551px) {
+  #root main > #about[data-layout="film"] {
+    z-index: 6;
+    clip-path: inset(-60svh 0 0);
+    background: linear-gradient(transparent 100dvh, #030c12 100dvh);
+    margin-top: -100dvh;
+    height: calc(180svh + 100dvh);
+    pointer-events: none;
+  }
+  [data-layout="film"] .polarStage {
+    position: sticky;
+    top: 0;
+    margin-top: -60svh;
+    height: 100dvh;
+    padding: 0;
+    opacity: 0;
+    overflow: visible;
+  }
+  [data-layout="film"] .polarStage:not([inert]) {
+    pointer-events: auto;
+  }
+  [data-layout="film"] .polarSky {
+    height: 100lvh;
+    overflow: hidden;
+  }
+  [data-layout="film"] .polarLandscape {
+    height: 100dvh;
+    transform: scaleX(1.06) translateX(calc(3% - var(--pan, 0) * 6%));
+  }
+  #about[data-layout="film"][data-live="true"] .polarLight,
+  #about[data-layout="film"][data-live="true"] .polarPause {
+    display: flex;
+  }
+  [data-layout="film"] :is(.polarIntro, .polarHistory) {
+    position: absolute;
+    top: 51%;
+    margin-block: 0;
+    transform: translateY(-50%);
+    opacity: var(--show, 0);
+    transition:
+      opacity 0.35s 0.18s,
+      transform 0.5s 0.14s;
+  }
+  [data-layout="film"] :is(.polarIntro, .polarHistory)[inert] {
+    opacity: 0;
+    transform: translateY(calc(-50% + 12px));
+    transition:
+      opacity 0.18s,
+      transform 0.25s;
+  }
+  [data-scene="history"] li {
+    animation: polarRow 0.5s both ease-out 0.2s;
+  }
+  [data-scene="history"] li:nth-child(2) {
+    animation-delay: 0.28s;
+  }
+  [data-scene="history"] li:nth-child(3) {
+    animation-delay: 0.36s;
+  }
+  [data-scene="history"] li:nth-child(4) {
+    animation-delay: 0.44s;
+  }
+}
+@keyframes polarRow {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+}
+
+#about:not([data-layout="film"]) .polarSky:before {
+  background: #030c1288;
+}

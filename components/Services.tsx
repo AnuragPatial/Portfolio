@@ -132,10 +132,10 @@ export default function Services() {
       const cy = (compact ? 0.28 - 0.06 * p : 0.46 - 0.14 * p) + py * 0.018;
       const angle =
         ((-28 + 8 * p + Math.sin(time * 0.055) * 1.6) * Math.PI) / 180;
-      const zoom = 1 + 0.25 * p;
+      const zoom = 1 + 0.25 * p - 0.18 * smooth(0.84, 1, p);
       photo.style.transform = `translate(-50%, -50%) translate(${cx * width}px, ${cy * h}px) rotate(${angle}rad) scale(${zoom})`;
       stars?.draw(time, { cx, cy, angle, zoom, travel: p }, dt);
-      if (p !== target || !pause.current) request();
+      if (p !== target || (!pause.current && target < 1)) request();
     }
     function sync() {
       cancelAnimationFrame(id);

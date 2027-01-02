@@ -15,6 +15,7 @@ import {
 import emailjs from "@emailjs/browser";
 import SelectedWorks from "./components/SelectedWorks";
 import Dusk from "./components/Dusk";
+import About from "./components/About";
 import Services from "./components/Services";
 import Engineering from "./components/Engineering";
 import "./index.css";
@@ -532,70 +533,7 @@ export default function App() {
         />
         <Engineering />
         <Services />
-        <section id="about" className="about-section">
-          <div className="section-marker">
-            <span>03 / FIELD NOTES</span>
-            <span>ANURAG PATIAL</span>
-          </div>
-          <div className="about-grid">
-            <Reveal>
-              <div className="monogram-art" aria-hidden="true">
-                a<span>p</span>
-                <small>
-                  ANURAG PATIAL
-                  <br />
-                  FIELD NOTES / 2023 — NOW
-                </small>
-                <i>↗</i>
-              </div>
-            </Reveal>
-            <Reveal>
-              <span className="eyebrow">
-                ANURAG PATIAL / WEB, COMMERCE & AUTOMATION
-              </span>
-              <h2>
-                About
-                <br />
-                <em>Anurag Patial.</em>
-              </h2>
-              <p>
-                I’m Anurag Patial. I help businesses build storefronts and
-                connect customer orders and inquiries to the systems their teams
-                use. I work in Mohali, India.
-              </p>
-              <div className="experience-lines">
-                <div>
-                  <span>2026 — NOW</span>
-                  <strong>Salesforce Developer</strong>
-                  <small>Growbiz Solutions Inc.</small>
-                </div>
-                <div>
-                  <span>2025 — 2026</span>
-                  <strong>Associate Web Developer</strong>
-                  <small>KasWebtech Solutions</small>
-                </div>
-                <div>
-                  <span>2024 — 2025</span>
-                  <strong>Software Developer Intern</strong>
-                  <small>Raymach Technologies</small>
-                </div>
-                <div>
-                  <span>2023</span>
-                  <strong>Apprentice Developer</strong>
-                  <small>Antier Solutions</small>
-                </div>
-              </div>
-              <a
-                className="text-link"
-                href="/Anurag_Patial_Resume.pdf"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Read my résumé <ArrowUpRight size={16} />
-              </a>
-            </Reveal>
-          </div>
-        </section>
+        <About />
         <Contact focus={inquiryFocus} onFocusChange={setInquiryFocus} />
       </main>
       <footer>
