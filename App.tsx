@@ -15,6 +15,7 @@ import {
 import emailjs from "@emailjs/browser";
 import SelectedWorks from "./components/SelectedWorks";
 import Dusk from "./components/Dusk";
+import EventHorizon from "./components/EventHorizon";
 import About from "./components/About";
 import Services from "./components/Services";
 import Engineering from "./components/Engineering";
@@ -101,25 +102,6 @@ const projects = [
     visual: "guard",
   },
 ];
-function Reveal({
-  children,
-  className = "",
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <motion.div
-      className={className}
-      initial={{ y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ type: "spring", stiffness: 100, damping: 24 }}
-    >
-      {children}
-    </motion.div>
-  );
-}
 function WorkflowDemo() {
   const [step, setStep] = useState(-1);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -282,7 +264,7 @@ function Contact({
       form.reset();
     } catch {
       setStatus(
-        "The message could not be sent. Please email me directly using the link below.",
+        "The message could not be sent. Please email me directly using the email link.",
       );
     } finally {
       setSending(false);
@@ -298,15 +280,15 @@ function Contact({
     }
   };
   return (
-    <section id="contact" className="contact-section">
+    <section id="contact" className="eventContact">
       <div className="section-marker">
-        <span>04 / CONTACT</span>
+        <span>GET IN TOUCH</span>
         <span>MOHALI, INDIA</span>
       </div>
-      <div className="contact-grid">
-        <Reveal>
+      <div className="eventGrid">
+        <div className="eventAddress">
           <h2>
-            Get in <em>touch.</em>
+            Let’s <em>talk.</em>
           </h2>
           <p>Send a project brief, a question or a role you’re hiring for.</p>
           <a className="email-link" href={`mailto:${EMAIL}`}>
@@ -317,91 +299,89 @@ function Contact({
             {copied ? <Check size={14} /> : <Copy size={14} />}{" "}
             {copied ? "Copied" : "Copy email"}
           </button>
-        </Reveal>
-        <Reveal>
-          <form
-            onSubmit={submit}
-            action={`mailto:${EMAIL}`}
-            method="post"
-            encType="text/plain"
-          >
-            <fieldset>
-              <legend>What can I help with?</legend>
-              <div className="service-options">
-                {["Website", "Commerce", "Automation"].map((x) => (
-                  <button
-                    type="button"
-                    aria-pressed={service === x}
-                    onClick={() => setService(x)}
-                    key={x}
-                    className={service === x ? "selected" : ""}
-                  >
-                    {x}
-                    <Plus size={13} />
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-            <div className="form-row">
-              <label>
-                Your name
-                <input
-                  name="name"
-                  autoComplete="name"
-                  placeholder="Alex Smith"
-                  required
-                  maxLength={120}
-                />
-              </label>
-              <label>
-                Email address
-                <input
-                  type="email"
-                  name="email"
-                  autoComplete="email"
-                  placeholder="alex@company.com"
-                  required
-                />
-              </label>
+        </div>
+        <form
+          onSubmit={submit}
+          action={`mailto:${EMAIL}`}
+          method="post"
+          encType="text/plain"
+        >
+          <fieldset>
+            <legend>What can I help with?</legend>
+            <div className="service-options">
+              {["Website", "Commerce", "Automation"].map((x) => (
+                <button
+                  type="button"
+                  aria-pressed={service === x}
+                  onClick={() => setService(x)}
+                  key={x}
+                  className={service === x ? "selected" : ""}
+                >
+                  {x}
+                  <Plus size={13} />
+                </button>
+              ))}
             </div>
+          </fieldset>
+          <div className="form-row">
             <label>
-              Project budget
-              <select name="budget" defaultValue="Let's discuss">
-                <option>Let's discuss</option>
-                <option>Under $500</option>
-                <option>$500–$1,500</option>
-                <option>$1,500–$5,000</option>
-                <option>$5,000+</option>
-              </select>
-            </label>
-            <label>
-              A little about your project
-              <textarea
-                name="message"
-                rows={3}
-                placeholder="What does your business do, where are you getting stuck, and what would a better outcome look like?"
+              Your name
+              <input
+                name="name"
+                autoComplete="name"
+                placeholder="Alex Smith"
                 required
-                minLength={15}
-                maxLength={5000}
+                maxLength={120}
               />
             </label>
-            <InteractiveHoverButton type="submit" disabled={sending}>
-              {sending
-                ? "Sending…"
-                : configured
-                  ? "Send project inquiry"
-                  : "Prepare project email"}
-            </InteractiveHoverButton>
-            <p className="form-note">
-              {configured
-                ? "Delivered directly to my inbox."
-                : "Opens your email app with your project brief. You send it from there."}
-            </p>
-            <p role="status" className="form-status">
-              {status}
-            </p>
-          </form>
-        </Reveal>
+            <label>
+              Email address
+              <input
+                type="email"
+                name="email"
+                autoComplete="email"
+                placeholder="alex@company.com"
+                required
+              />
+            </label>
+          </div>
+          <label>
+            Project budget
+            <select name="budget" defaultValue="Let's discuss">
+              <option>Let's discuss</option>
+              <option>Under $500</option>
+              <option>$500–$1,500</option>
+              <option>$1,500–$5,000</option>
+              <option>$5,000+</option>
+            </select>
+          </label>
+          <label>
+            A little about your project
+            <textarea
+              name="message"
+              rows={3}
+              placeholder="What does your business do, where are you getting stuck, and what would a better outcome look like?"
+              required
+              minLength={15}
+              maxLength={5000}
+            />
+          </label>
+          <InteractiveHoverButton type="submit" disabled={sending}>
+            {sending
+              ? "Sending…"
+              : configured
+                ? "Send project inquiry"
+                : "Prepare project email"}
+          </InteractiveHoverButton>
+          <p className="form-note">
+            {configured
+              ? "Delivered directly to my inbox."
+              : "Opens your email app with your project brief. You send it from there."}
+          </p>
+          <p role="status" className="form-status">
+            {status}
+          </p>
+        </form>
       </div>
     </section>
   );
@@ -410,8 +390,9 @@ export default function App() {
   const [menu, setMenu] = useState(false);
   const [active, setActive] = useState("");
   useEffect(() => {
-    const sections =
-      document.querySelectorAll<HTMLElement>("main > section[id]");
+    const sections = document.querySelectorAll<HTMLElement>(
+      "main > section[id], main #contact",
+    );
     const update = () => {
       let current = "";
       for (const section of sections) {
@@ -534,31 +515,33 @@ export default function App() {
         <Engineering />
         <Services />
         <About />
-        <Contact focus={inquiryFocus} onFocusChange={setInquiryFocus} />
+        <EventHorizon>
+          <Contact focus={inquiryFocus} onFocusChange={setInquiryFocus} />
+          <footer>
+            <a href="#" className="wordmark">
+              ap<span>✳</span>
+            </a>
+            <span>© {new Date().getFullYear()} Anurag Patial</span>
+            <div>
+              <a
+                href="https://github.com/AnuragPatial"
+                target="_blank"
+                rel="noreferrer"
+              >
+                GitHub <Github size={14} />
+              </a>
+              <a
+                href="https://linkedin.com/in/anuragpatial"
+                target="_blank"
+                rel="noreferrer"
+              >
+                LinkedIn <Linkedin size={14} />
+              </a>
+              <a href="#main">Back to top ↑</a>
+            </div>
+          </footer>
+        </EventHorizon>
       </main>
-      <footer>
-        <a href="#" className="wordmark">
-          ap<span>✳</span>
-        </a>
-        <span>© {new Date().getFullYear()} Anurag Patial</span>
-        <div>
-          <a
-            href="https://github.com/AnuragPatial"
-            target="_blank"
-            rel="noreferrer"
-          >
-            GitHub <Github size={14} />
-          </a>
-          <a
-            href="https://linkedin.com/in/anuragpatial"
-            target="_blank"
-            rel="noreferrer"
-          >
-            LinkedIn <Linkedin size={14} />
-          </a>
-          <a href="#main">Back to top ↑</a>
-        </div>
-      </footer>
     </MotionConfig>
   );
 }

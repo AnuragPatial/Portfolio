@@ -1,0 +1,349 @@
+.horizon {
+  position: relative;
+  z-index: 7;
+  display: flow-root;
+  isolation: isolate;
+  background: #030407;
+  color: #fff8ec;
+  font-family: "DM Sans", sans-serif;
+  --muted: #c1bcc0;
+  --orange: #ffac6f;
+  --ink: #fff6e8;
+  --paper: #18120f;
+}
+.eventSky {
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+  margin-bottom: -100lvh;
+  pointer-events: none;
+  background: #030407 url(/horizon.webp) center/cover no-repeat;
+  overflow: hidden;
+}
+.eventSky canvas,
+.eventSky:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.eventSky canvas,
+.eventPause {
+  display: none;
+}
+.eventSky:after {
+  content: "";
+  background: linear-gradient(
+    90deg,
+    transparent 24%,
+    #030407aa 49%,
+    #030407ed 79%
+  );
+  opacity: var(--shift, 1);
+}
+.eventInvite {
+  position: absolute;
+  z-index: 1;
+  top: 50dvh;
+  left: 50%;
+  width: min(41vw, 52svh);
+  transform: translate(-50%, -50%);
+  text-align: center;
+  text-shadow: 0 1px 12px #000;
+}
+.eventInvite span,
+.eventContact .section-marker {
+  font: 11px var(--mono);
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+  color: #ffe5c9;
+}
+.horizon h2 {
+  font:
+    400 min(5.3vw, 8.1svh)/0.96 "DM Sans",
+    sans-serif;
+  letter-spacing: -0.067em;
+  margin: 2svh 0;
+  color: #fff7ee;
+}
+.horizon h2 em {
+  font:
+    italic 1.13em/0.94 InstrumentSerif,
+    serif;
+  color: #ffd2a8;
+  letter-spacing: -0.04em;
+}
+.eventInvite em {
+  display: block;
+}
+.eventInvite p,
+.eventAddress p {
+  font-size: clamp(15px, 1.15vw, 18px);
+  line-height: 1.5;
+  max-width: 34ch;
+  margin: 0 auto 1.7svh;
+}
+.eventInvite a {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid #ffdbbfa6;
+  padding: 12px 0;
+  font-size: 15px;
+}
+.eventPause {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100lvh - 96dvh);
+  left: 3vw;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #0009;
+  color: #fff6e8;
+  border: 1px solid #fff6;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+.eventContact,
+.horizon footer {
+  position: relative;
+  z-index: 1;
+}
+#contact.eventContact {
+  scroll-margin-top: -90px;
+  padding: clamp(92px, 12svh, 150px) 8vw 5svh;
+  min-height: calc(100svh - 110px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.eventContact .section-marker {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid #fff3;
+  padding: 16px 0;
+  margin-bottom: 3svh;
+}
+.eventGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9vw;
+  align-items: center;
+}
+.eventAddress {
+  margin-top: 20svh;
+  text-shadow:
+    0 2px 10px #000,
+    0 0 30px black;
+}
+.eventAddress h2 {
+  font-size: min(7.4vw, 12svh);
+}
+.eventAddress p {
+  margin-inline: 0;
+}
+.eventAddress .email-link {
+  font-size: clamp(16px, 1.45vw, 24px);
+  margin-top: 26px;
+}
+.eventAddress .copy-email {
+  font-size: 13px;
+}
+.horizon a:hover,
+.horizon button.copy-email:hover {
+  color: #ffc18f;
+}
+.eventGrid form {
+  color-scheme: dark;
+  min-width: 0;
+}
+.eventGrid legend,
+.eventGrid label {
+  font-size: 14px;
+  font-weight: 500;
+}
+.eventGrid label,
+.eventGrid fieldset {
+  margin-bottom: clamp(14px, 2.5svh, 27px);
+}
+.eventGrid input,
+.eventGrid select,
+.eventGrid textarea {
+  font:
+    400 16px/1.45 "DM Sans",
+    sans-serif;
+  color: #fff8ec;
+  border-color: #ffffff55;
+  transition: border-color 0.2s;
+  padding: 9px 0;
+}
+.eventGrid option {
+  background: #141111;
+}
+.eventGrid :is(input, textarea)::placeholder {
+  color: #b1acaa;
+}
+.eventGrid :is(input, textarea, select):focus {
+  border-color: #ffc597;
+}
+.eventGrid .service-options {
+  gap: 10px;
+}
+.eventGrid .service-options button {
+  border: 1px solid #ffffff4a;
+  color: inherit;
+  background: #05040580;
+  font-size: 14px;
+  min-height: 44px;
+  padding: 8px 14px;
+  gap: 10px;
+  border-radius: 30px;
+}
+.eventGrid .service-options button.selected {
+  color: #19110a;
+  background: #ffddbb;
+  border-color: #ffddbb;
+}
+.eventGrid .selected svg {
+  transform: rotate(45deg);
+}
+.eventGrid .interactive-button {
+  background: #fff5e6;
+  color: #17100c;
+  font-size: 15px;
+}
+.eventGrid .interactive-button:disabled {
+  opacity: 0.65;
+}
+.eventGrid .form-note,
+.eventGrid .form-status {
+  font-size: 13px;
+}
+.eventGrid .form-status {
+  color: #ffcf9c;
+}
+.horizon footer {
+  border-top: 1px solid #ffffff32;
+  padding: 32px 8vw;
+  background: #03040770;
+}
+.horizon footer > div,
+.horizon footer > span {
+  font-size: 13px;
+}
+@media (prefers-reduced-motion: no-preference) and (min-height: 551px) and (scripting: enabled) {
+  .eventRun {
+    pointer-events: none;
+    height: 165svh;
+  }
+  .horizon[data-live] canvas {
+    display: block;
+  }
+  .horizon[data-live] .eventPause {
+    display: flex;
+  }
+  #about[data-layout="film"] + .horizon {
+    margin-top: calc(-100dvh - 46.2svh);
+    background: linear-gradient(transparent calc(100dvh + 46.2svh), #030407 0);
+    pointer-events: none;
+  }
+  #about[data-layout="film"] + .horizon .eventSky {
+    opacity: 0;
+  }
+  .horizon .eventContact,
+  .horizon footer {
+    pointer-events: auto;
+  }
+  .polarStage .polarHistory {
+    filter: opacity(calc(1 - var(--departure, 0)));
+  }
+  .polarStage .polarLandscape {
+    translate: 0 calc(40% * var(--departure, 0));
+  }
+  .polarStage .polarLight {
+    transform: scaleY(calc(1 + var(--departure, 0) * 0.35));
+  }
+  .polarStage[data-exiting] :is(.polarHistory, .polarPause) {
+    visibility: hidden;
+  }
+}
+@media (max-width: 800px) {
+  .eventSky:after {
+    background: linear-gradient(#03040722, #030407cf 38%, #030407f2 65%);
+  }
+  .eventInvite {
+    width: 88%;
+    top: 69dvh;
+  }
+  .eventInvite h2 {
+    font-size: min(15vw, 10svh);
+  }
+  #contact.eventContact {
+    padding: 88px 7vw 5svh;
+    background: linear-gradient(transparent, #030407b8 32%, #030407e0);
+  }
+  .eventGrid {
+    grid-template-columns: 100%;
+    gap: 26px;
+  }
+  .eventAddress {
+    margin: 0;
+  }
+  .eventAddress h2 {
+    font-size: clamp(54px, 13vw, 80px);
+  }
+  .eventGrid .service-options {
+    gap: 5px;
+  }
+  .eventGrid .service-options button {
+    font-size: 13px;
+    padding: 7px 10px;
+    gap: 4px;
+  }
+  .eventGrid .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .eventPause {
+    left: auto;
+    right: 4vw;
+    bottom: auto;
+    top: 16px;
+  }
+  .horizon footer > div {
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 400px) {
+  .eventGrid .service-options svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce),
+  (max-height: 550px),
+  (scripting: none) {
+  .eventInvite {
+    display: none;
+  }
+  .eventSky {
+    background-position: 70% center;
+  }
+  .eventContact {
+    background: #03040799;
+  }
+}
+@media (min-width: 701px) and (max-width: 800px) {
+  .eventPause {
+    top: 84px;
+  }
+}
+@media (max-width: 800px) {
+  .eventSky:has(.eventInvite[inert]) .eventPause {
+    visibility: hidden;
+  }
+}

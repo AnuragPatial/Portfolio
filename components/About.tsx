@@ -126,8 +126,8 @@ export default function About() {
         time += elapsed * 0.001;
         pointer += (x - pointer) * (1 - Math.exp(-elapsed / 250));
       }
-      if (alpha > 0) sky?.draw(time, pan, pointer, elapsed);
-      if (sky && alpha > 0 && !pause.current) request();
+      if (alpha > 0 && progress < 1) sky?.draw(time, pan, pointer, elapsed);
+      if (sky && alpha > 0 && progress < 1 && !pause.current) request();
     }
     function sync() {
       cancelAnimationFrame(id);
